@@ -2,9 +2,25 @@
 
 Web-app locale per ordini, cucina, bar e conti di un festival.
 
+- [Manuale](docs/manual/index.html) (da aprire nel browser)
 - [Specifica](docs/SPEC.md)
 - [Architettura](docs/ARCHITECTURE.md)
 - [Setup e roadmap](docs/ROADMAP.md)
 
 ## Requisiti di sviluppo
 JDK 21, Docker Desktop, Git.
+
+## Avvio in sviluppo
+Copia `.env.example` in `.env` e scrivi una password per il database in `FESTPRO_DB_PASSWORD`.
+Se la porta 3306 è occupata, cambia `FESTPRO_DB_PORT`.
+
+```
+docker compose up -d --wait db
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
+./mvnw verify
+```
+
+Il primo comando avvia il database, il secondo l'app, il terzo esegue i test (serve Docker
+acceso). Maven usa il JDK indicato da `JAVA_HOME`, che deve essere il 21.
+
+Per ora l'app risponde `401` a ogni richiesta: il login arriva con la milestone 1.

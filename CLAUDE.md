@@ -11,16 +11,18 @@ Leggi prima di scrivere codice:
 Java 21, Spring Boot 4.2 (Maven), Spring Security, Spring Data JPA, Flyway, MySQL 8,
 Thymeleaf + JavaScript senza framework, CSS proprio, openhtmltopdf (io.github.openhtmltopdf), JUnit + Testcontainers.
 
-## Comandi (da creare nella milestone 0 e tenere aggiornati)
-- `docker compose up -d db` : database
-- `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` : app
+## Comandi
+- `docker compose up -d --wait db` : database
+- `./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"` : app (le virgolette servono in PowerShell)
 - `./mvnw verify` : test
 
 ## Regole
 - Solo il server accede al database. Ogni client (telefono, cassa, cucina, bar) legge e scrive
   esclusivamente tramite le API REST. Nessun software desktop, nessun database condiviso.
 - Codice, nomi di classi, tabelle e commit in inglese. Testi dell'interfaccia in italiano.
-- Package per funzionalità: auth, menu, tables, orders, printing, festival, stations, reports.
+- Package base `it.codewithfil.festpro`. Il prodotto si chiama FestPro (il repository è `feastpro`).
+- Package per funzionalità: auth, menu, tables, orders (conti compresi), printing, festival,
+  stations, reports, audit.
 - Importi sempre in centesimi (interi). Mai float o double.
 - Prezzi e totali calcolati solo dal server.
 - Schema modificato solo con migrazioni Flyway.
@@ -32,6 +34,14 @@ Thymeleaf + JavaScript senza framework, CSS proprio, openhtmltopdf (io.github.op
 - Non copiare codice, schema o asset dal vecchio progetto.
 - Nessuna funzione fiscale: spetta all'organizzatore. Il PDF del conto riporta "Documento non fiscale".
 - Nel dominio, nel codice e nell'interfaccia si dice "festival", non "sagra".
+
+## Manuale e testi
+- Il manuale d'uso è un sito statico in `docs/manual/` (HTML, CSS e JavaScript, senza framework
+  né risorse esterne), scritto in italiano.
+- A ogni modifica del codice che cambia l'uso, l'avvio o la configurazione, aggiorna il manuale
+  nello stesso lavoro.
+- Tutti i testi in italiano (manuale, interfaccia, messaggi nel codice, documenti) passano dalla
+  skill `humanizer-it`. Identificatori, commenti e commit restano in inglese.
 
 ## Metodo
 Skill da GitHub (Superpowers + Spring Boot), non quelle native.

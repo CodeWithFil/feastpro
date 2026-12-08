@@ -21,28 +21,34 @@ Per le postazioni fisse è preferibile il cavo Ethernet.
 
 ## Sicurezza
 - Spring Security con sessione e cookie HttpOnly, Secure, SameSite=Strict. Niente JWT.
+  Solo nel profilo `dev` il flag Secure è disattivato, per provare in HTTP da un telefono.
+- La sessione scade 12 ore dopo il login.
 - CSRF attivo anche sulle chiamate fetch.
 - PIN e password con BCrypt. Blocco dopo tentativi errati.
 - Autorizzazione per ruolo lato server su URL e metodi.
-- Registro (audit) di login, storni, sconti, chiusure di conto, modifiche a prezzi e utenti.
+- Registro (audit) di login, storni, sconti, chiusure e riaperture di conto, modifiche a
+  prezzi e utenti.
 - Primo ADMIN creato da variabile d'ambiente, con cambio password obbligato.
 
 ## Modello dati
 | Tabella | Campi principali |
 |---|---|
-| user | username, secret_hash, role, department (solo STATION), active, failed_attempts, locked_until |
+| user | username, secret_hash, role, department (solo STATION), active, failed_attempts, locked_until, must_change_password |
 | festival | name, starts_on, ends_on, cover_cents, bill_header, paper_format, paper_width_mm, paper_height_mm (null = variabile), active |
 | area | festival_id, name |
-| dining_table | area_id, number, seats |
+| dining_table | festival_id, area_id, number, seats; unico (festival_id, number) |
 | category | festival_id, name, sort_order |
 | product | category_id, name, price_cents, department, available, allergens |
-| bill | table_id (null = banco), covers, status, discount_cents, cover_cents_snapshot, opened_by, opened_at, closed_by, closed_at, version |
+| bill | table_id (null = banco), counter_number (solo banco), covers, status, discount_cents, cover_cents_snapshot, opened_by, opened_at, closed_by, closed_at, version |
 | customer_order | bill_id, client_uuid (unique), waiter_id, created_at |
 | department_ticket | order_id, department, status (PENDING, DELIVERED), delivered_at, delivered_by, version |
-| order_line | ticket_id, product_id, name_snapshot, price_cents_snapshot, qty, note, voided_at, void_reason |
+| order_line | ticket_id, product_id, name_snapshot, price_cents_snapshot, qty, note |
+| line_void | order_line_id, qty, reason, voided_by, voided_at |
 | audit_log | user_id, action, details, created_at |
 
-Stati del conto: OPEN -> BILL_REQUESTED -> PAID, oppure CANCELLED.
+Stati del conto: OPEN -> BILL_REQUESTED -> PAID, oppure CANCELLED. Un nuovo ordine riporta
+BILL_REQUESTED a OPEN; la riapertura (ADMIN) riporta PAID a OPEN.
+Reparti fissi: KITCHEN, BAR. La somma dei line_void non supera la qty della riga.
 Lo stato del tavolo è derivato dal conto, non salvato a parte.
 Ogni ordine genera un ticket per reparto coinvolto. La coda è: ticket PENDING del reparto,
 ordinati per ora di creazione del server, poi per id. PAID è l'archivio: nessuna copia in
@@ -58,9 +64,16 @@ sul tavolo), non solo dall'interfaccia.
 | POST /api/tables/{id}/bill | WAITER |
 | POST /api/bills/{id}/orders (con client_uuid) | WAITER |
 | POST /api/bills/{id}/move | WAITER |
-| GET /api/bills/{id}, POST /api/bills/{id}/request | WAITER |
+| GET /api/bills/{id}, POST /api/bills/{id}/request | WAITER (solo conti non chiusi; CASHIER tutti) |
+| PUT /api/bills/{id}/covers | WAITER (ridurre: CASHIER) |
+| POST /api/bills/{id}/cancel | WAITER (con ordini: CASHIER) |
+| GET /api/tickets/pending | WAITER |
+| PATCH /api/products/{id}/availability | CASHIER |
+| POST /api/counter-sales (con client_uuid) | CASHIER |
+| PUT /api/bills/{id}/discount | ADMIN |
+| POST /api/bills/{id}/reopen | ADMIN |
 | GET /api/stations/{department}/tickets | STATION (solo il proprio) |
-| POST /api/tickets/{id}/deliver, /undo | STATION o WAITER |
+| POST /api/tickets/{id}/deliver, /undo | STATION (solo il proprio) o WAITER |
 | GET /api/archive/bills | CASHIER |
 | GET /api/reports/festival/{id} | ADMIN |
 | POST /api/order-lines/{id}/void | CASHIER |
