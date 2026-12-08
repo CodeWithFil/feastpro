@@ -18,28 +18,36 @@ con telefoni per i camerieri e un computer alla cassa, anche senza internet.
 - Cassa, admin e postazioni: nome utente + password. La postazione è legata a un reparto.
 - Dopo 5 tentativi errati l'utente è bloccato per 5 minuti.
 - L'admin crea, disattiva e reimposta gli utenti. La disattivazione chiude subito le sessioni.
-- La sessione dura un turno (12 ore).
+- La sessione dura un turno: 12 ore dal login, non di inattività.
 - Tutti usano il browser: non si installa nulla su telefoni e PC dei reparti.
 
 ## Telefono (cameriere)
 1. **Mappa tavoli**: griglia con numero e stato (libero, occupato, in conto), raggruppata per zona.
-2. **Apertura tavolo**: numero di coperti (posti occupati).
+2. **Apertura tavolo**: numero di coperti (posti occupati). I coperti si correggono finché il
+   conto non è chiuso: il cameriere può solo aumentarli, ridurli spetta alla cassa.
+   Un tavolo aperto per errore: se non ci sono ordini lo annulla il cameriere; altrimenti la
+   cassa storna le righe e annulla il conto.
 3. **Ordine**: menù per categorie, quantità, nota per riga, riepilogo, invio con conferma.
 4. **Aggiunte**: più ordini sullo stesso tavolo, finché il conto non è chiuso.
 5. **Spostamento** di un conto su un tavolo libero.
 6. Prodotti esauriti visibili ma non ordinabili.
-7. **Conto**: il cameriere lo vede e può segnalare alla cassa che il tavolo lo richiede.
+7. **Conto**: il cameriere lo vede (solo se non è chiuso) e può segnalare alla cassa che il
+   tavolo lo richiede. Dopo la richiesta si può ancora ordinare: il conto torna "aperto".
 8. Un ordine inviato non è modificabile dal cameriere: storni solo dalla cassa, con motivo.
 9. Se la rete cade, la bozza resta sul telefono e l'invio si può ripetere senza creare doppioni.
    Fino alla conferma del server l'ordine è mostrato come NON inviato.
+   La bozza è salvata nel browser; senza rete però la pagina non si può ricaricare.
+10. **Da consegnare**: elenco delle schede non ancora consegnate, comprese quelle di conti già
+    pagati, con il pulsante "consegnato".
 
 Usabilità: una mano, schermo da 360 px in su, pulsanti grandi, leggibile all'aperto.
 
 ## Schermate cucina e bar
 - Una pagina web per reparto, a schermo intero, aggiornata in tempo reale.
 - All'invio, l'ordine viene diviso per reparto: la cucina vede solo i piatti, il bar solo le bevande.
-- Ogni scheda mostra: numero del tavolo (o "Banco"), ora di invio, minuti di attesa, cameriere,
-  righe con quantità e note.
+- Ogni scheda mostra: numero del tavolo (o "Banco" con il suo numero, es. "Banco 12"),
+  ora di invio, minuti di attesa, cameriere, righe con quantità e note.
+- I reparti sono fissi: cucina e bar. Una postazione vede e consegna solo le schede del proprio.
 - **Priorità**: strettamente in ordine di arrivo al server. Il più vecchio è il primo.
 - **Più pagine**: il numero di schede per pagina si adatta allo schermo. La pagina 1 contiene
   sempre i più vecchi; indicatore "pagina x di y" e numero totale in attesa; frecce e, a scelta,
@@ -47,7 +55,8 @@ Usabilità: una mano, schermo da 360 px in su, pulsanti grandi, leggibile all'ap
 - Un'aggiunta allo stesso tavolo è una nuova scheda, in fondo alla coda.
 - **Consegnato**: la scheda sparisce dalla coda del reparto. Si segna dalla postazione o dal
   telefono del cameriere. Annullabile se premuto per sbaglio (torna al suo posto).
-- Una riga stornata in cassa sparisce o è evidenziata come annullata.
+- Le quantità stornate in cassa restano sulla scheda, barrate. Se è tutto stornato, la scheda
+  sparisce dalla coda.
 - Se la connessione cade, avviso ben visibile: la coda a schermo potrebbe non essere aggiornata.
 - Segnale visivo (e sonoro, disattivabile) per un nuovo ordine.
 
@@ -63,16 +72,23 @@ consegnate. Chiudendo un conto con consegne in sospeso, la cassa riceve un avvis
 ## Computer di cassa
 - **Dashboard**: tavoli aperti, ordini in arrivo e conti richiesti, senza ricaricare.
 - **Conto**: numero del tavolo, righe, coperto, totale. Si consulta a schermo per il pagamento.
-  Storno con motivo; sconto solo ADMIN.
+  Storno con motivo, anche di una parte della quantità (es. 1 di 3); sconto solo ADMIN,
+  come importo in euro.
 - **Chiusura conto**: "Segna come pagato" libera il tavolo. Il pagamento avviene fuori dal
   software: nessun metodo di pagamento, POS, resto o cassetto.
-- **Vendita al banco**: ordine senza tavolo, chiuso subito.
+- **Riapertura**: un conto segnato pagato per errore lo riapre solo l'ADMIN, se il tavolo è
+  libero; l'operazione è registrata.
+- **Vendita al banco**: ordine senza tavolo e senza coperto, chiuso subito, con un numero
+  progressivo per giornata.
 - **Archivio**: conti pagati consultabili in sola lettura.
 - **Riepilogo serata**: quantità per prodotto, totale dei conti chiusi, storni; export CSV.
   È un riepilogo organizzativo, non contabile.
 - **Report finale del festival** (ADMIN): quantità vendute per prodotto, per reparto e per
   giornata, totale dei conti pagati, storni; export CSV. Esclude le righe stornate dalle vendite.
   La giornata finisce alle 04:00, così gli ordini dopo mezzanotte restano nella serata.
+- **Nei riepiloghi e nei report** righe, coperti e sconti sono voci separate:
+  totale = righe + coperti − sconti. Le quantità si assegnano alla giornata dell'ordine, gli
+  incassi alla giornata di chiusura del conto: i due totali giornalieri possono differire.
 
 ## Conto in PDF (stampa simulata)
 - Solo su richiesta, dalla cassa. Mai automatico.
@@ -115,7 +131,7 @@ in contemporanea, app native.
 - [ ] Un ordine misto compare in cucina e al bar, ciascuno con le sole righe proprie.
 - [ ] La coda rispetta l'ordine di arrivo, anche su più pagine e dopo un ricaricamento.
 - [ ] "Consegnato" toglie la scheda dal reparto ma non dal conto.
-- [ ] Il report finale coincide con le righe dei conti pagati.
+- [ ] Il report finale coincide con i conti pagati: righe + coperti − sconti.
 - [ ] Il PDF è corretto in tutti i formati, anche con 40 righe, nomi lunghi, note, accenti ed euro.
 - [ ] Un errore nella generazione del PDF non modifica il conto.
 - [ ] Cambiare un prezzo non altera i conti già registrati.

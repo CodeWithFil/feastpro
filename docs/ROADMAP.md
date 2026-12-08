@@ -19,8 +19,8 @@ Ognuna finisce con test verdi, una prova manuale e un commit.
 | 1 | Utenti, ruoli, login, blocco | test di accesso negato verdi |
 | 2 | Configurazione: festival, tavoli, menù | un admin prepara un festival da zero |
 | 3 | Telefono: tavoli, coperti, ordine, idempotenza | ordine inviato da un telefono vero |
-| 4 | Cucina e bar: ticket per reparto, coda, pagine, consegnato | ordine seguito da telefono a monitor |
-| 5 | Cassa: dashboard SSE, conto, chiusura, storni, archivio | giro completo senza PDF |
+| 4 | Cucina e bar: ticket per reparto, SSE, coda, pagine, consegnato (anche dal telefono) | ordine seguito da telefono a monitor |
+| 5 | Cassa: dashboard, conto, chiusura, storni, archivio | giro completo senza PDF |
 | 6 | Conto in PDF, formati carta, anteprima | PDF corretto in tutti i formati |
 | 7 | Riepilogo serata, report finale, CSV, backup, HTTPS | criteri di accettazione tutti spuntati |
 | 8 | Prova generale con camerieri, monitor e rete reale | nessun problema bloccante |
