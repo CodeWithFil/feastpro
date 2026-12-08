@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FestPro: manuale</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>FestPro: manuale</h1>
+  <p>Ordini, cucina, bar e conti di un festival, su una rete locale.</p>
+  <nav aria-label="Indice">
+    <a href="#stato">A che punto è</a>
+    <a href="#preparazione">Preparazione</a>
+    <a href="#avvio">Avvio e arresto</a>
+    <a href="#test">Test</a>
+    <a href="#problemi">Se qualcosa non va</a>
+  </nav>
+</header>
+
+<main>
+  <section id="stato">
+    <h2>A che punto è</h2>
+    <p class="note">FestPro non si può ancora usare in un festival. C'è lo scheletro:
+      l'app parte, prepara il database e risponde <code>401</code> (accesso negato) a ogni
+      richiesta. Il login, i tavoli e gli ordini arrivano con le prossime tappe.</p>
+    <p>Per questo il manuale, oggi, serve a chi deve avviare il progetto sul proprio computer.
+      Le istruzioni per camerieri, cassa, cucina e bar si aggiungeranno insieme alle funzioni.</p>
+  </section>
+
+  <section id="preparazione">
+    <h2>Preparazione</h2>
+    <p>Servono Git, Docker Desktop (acceso) e il JDK 21. I comandi di questa pagina sono per
+      PowerShell, dalla cartella del progetto.</p>
+    <ol>
+      <li>
+        Copia il file di esempio:
+        <pre><code>Copy-Item .env.example .env</code></pre>
+        Se hai già un file <code>.env</code>, salta questo passo: il comando lo sovrascrive.
+      </li>
+      <li>
+        Apri <code>.env</code> e scrivi una password a tua scelta dopo
+        <code>FESTPRO_DB_PASSWORD=</code>. Il file resta sul tuo computer e non finisce nel
+        repository.
+      </li>
+      <li>
+        Indica a Maven dove si trova il JDK 21. Adatta il percorso se il tuo è diverso; vale
+        solo per la finestra di PowerShell aperta.
+        <pre><code>$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'</code></pre>
+      </li>
+    </ol>
+  </section>
+
+  <section id="avvio">
+    <h2>Avvio e arresto</h2>
+    <p>Prima il database:</p>
+    <pre><code>docker compose up -d --wait db</code></pre>
+    <p>Poi l'app:</p>
+    <pre><code>./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"</code></pre>
+    <p>Quando nel terminale compare <code>Started FestProApplication</code>, l'app ascolta
+      sulla porta 8080. Per controllare, da un secondo terminale:</p>
+    <pre><code>curl.exe -i http://localhost:8080/</code></pre>
+    <p>La prima riga della risposta deve contenere <code>401</code>.</p>
+    <p>L'app si ferma con <kbd>Ctrl</kbd> + <kbd>C</kbd>. Il database si ferma così, e i dati
+      restano:</p>
+    <pre><code>docker compose stop db</code></pre>
+  </section>
+
+  <section id="test">
+    <h2>Test</h2>
+    <pre><code>./mvnw verify</code></pre>
+    <p>I test creano un database temporaneo con Docker, quindi non toccano i tuoi dati. La
+      prima volta ci mettono di più, perché scaricano l'immagine di MySQL.</p>
+    <p>Gli stessi test girano su GitHub a ogni pull request e a ogni push su
+      <code>main</code>.</p>
+  </section>
+
+  <section id="problemi">
+    <h2>Se qualcosa non va</h2>
+
+    <details>
+      <summary><code>FESTPRO_DB_PASSWORD missing</code></summary>
+      <p>Manca il file <code>.env</code>, oppure la password è vuota. Torna alla
+        <a href="#preparazione">preparazione</a>.</p>
+    </details>
+
+    <details>
+      <summary>La porta 3306 è occupata</summary>
+      <p>Sul computer c'è già un altro MySQL. In <code>.env</code> imposta per esempio
+        <code>FESTPRO_DB_PORT=3307</code> e riavvia il database. L'app legge lo stesso file.</p>
+    </details>
+
+    <details>
+      <summary>La porta 8080 è occupata</summary>
+      <p>Scegli un'altra porta prima di avviare l'app, poi usa quella anche nel controllo con
+        <code>curl.exe</code>.</p>
+      <pre><code>$env:SERVER_PORT = '8081'</code></pre>
+    </details>
+
+    <details>
+      <summary><code>Access denied for user 'festpro'</code></summary>
+      <p>MySQL tiene la password scelta al primo avvio: cambiarla dopo in <code>.env</code>
+        non basta. Rimetti quella vecchia. Se l'hai persa e i dati di prova non ti servono,
+        puoi ricreare il database.</p>
+      <p class="warning">Il comando qui sotto cancella tutti i dati del database, senza
+        possibilità di recupero.</p>
+      <pre><code>docker compose down -v</code></pre>
+    </details>
+
+    <details>
+      <summary>I test falliscono subito con un errore su Docker</summary>
+      <p>Docker Desktop è spento. Aprilo, aspetta che sia pronto e rilancia i test.</p>
+    </details>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

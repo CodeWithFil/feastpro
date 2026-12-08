@@ -13,7 +13,7 @@ Thymeleaf + JavaScript senza framework, CSS proprio, openhtmltopdf (io.github.op
 
 ## Comandi
 - `docker compose up -d --wait db` : database
-- `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` : app
+- `./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"` : app (le virgolette servono in PowerShell)
 - `./mvnw verify` : test
 
 ## Regole

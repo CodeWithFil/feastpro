@@ -16,7 +16,7 @@ Se la porta 3306 è occupata, cambia `FESTPRO_DB_PORT`.
 
 ```
 docker compose up -d --wait db
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
 ./mvnw verify
 ```
 
