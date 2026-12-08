@@ -1,0 +1,22 @@
+name: festpro
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: festpro
+      MYSQL_USER: festpro
+      MYSQL_PASSWORD: ${FESTPRO_DB_PASSWORD:?FESTPRO_DB_PASSWORD missing, copy .env.example to .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      # Local machine only: no other device on the network may reach the database.
+      - "127.0.0.1:${FESTPRO_DB_PORT:-3306}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  db-data:

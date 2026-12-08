@@ -11,8 +11,8 @@ Leggi prima di scrivere codice:
 Java 21, Spring Boot 4.2 (Maven), Spring Security, Spring Data JPA, Flyway, MySQL 8,
 Thymeleaf + JavaScript senza framework, CSS proprio, openhtmltopdf (io.github.openhtmltopdf), JUnit + Testcontainers.
 
-## Comandi (da creare nella milestone 0 e tenere aggiornati)
-- `docker compose up -d db` : database
+## Comandi
+- `docker compose up -d --wait db` : database
 - `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev` : app
 - `./mvnw verify` : test
 
