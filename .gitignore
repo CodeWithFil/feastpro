@@ -1,0 +1,13 @@
+target/
+*.log
+logs/
+.env
+*.env
+backups/
+*.sql.gz
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

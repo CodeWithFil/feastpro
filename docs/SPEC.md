@@ -1,0 +1,134 @@
+# FestPro: specifica funzionale
+
+## Obiettivo
+Gestire tavoli, ordini e conti in un festival locale (provincia di Perugia),
+con telefoni per i camerieri e un computer alla cassa, anche senza internet.
+
+## Ruoli
+| Ruolo | Dispositivo | Può fare |
+|---|---|---|
+| WAITER (cameriere) | telefono | vedere tavoli, aprirli, ordinare |
+| CASHIER (cassa) | computer | tutto il cameriere, chiudere i conti, generare il PDF, segnare esauriti |
+| STATION (cucina o bar) | PC Windows o monitor | vedere la coda del proprio reparto, segnare "consegnato" |
+| ADMIN (responsabile) | computer | tutto, più configurazione e utenti |
+
+## Accesso
+- Nessuna pagina e nessuna API utilizzabile senza login (tranne il login).
+- Cameriere: nome utente + PIN di 6 cifre.
+- Cassa, admin e postazioni: nome utente + password. La postazione è legata a un reparto.
+- Dopo 5 tentativi errati l'utente è bloccato per 5 minuti.
+- L'admin crea, disattiva e reimposta gli utenti. La disattivazione chiude subito le sessioni.
+- La sessione dura un turno (12 ore).
+- Tutti usano il browser: non si installa nulla su telefoni e PC dei reparti.
+
+## Telefono (cameriere)
+1. **Mappa tavoli**: griglia con numero e stato (libero, occupato, in conto), raggruppata per zona.
+2. **Apertura tavolo**: numero di coperti (posti occupati).
+3. **Ordine**: menù per categorie, quantità, nota per riga, riepilogo, invio con conferma.
+4. **Aggiunte**: più ordini sullo stesso tavolo, finché il conto non è chiuso.
+5. **Spostamento** di un conto su un tavolo libero.
+6. Prodotti esauriti visibili ma non ordinabili.
+7. **Conto**: il cameriere lo vede e può segnalare alla cassa che il tavolo lo richiede.
+8. Un ordine inviato non è modificabile dal cameriere: storni solo dalla cassa, con motivo.
+9. Se la rete cade, la bozza resta sul telefono e l'invio si può ripetere senza creare doppioni.
+   Fino alla conferma del server l'ordine è mostrato come NON inviato.
+
+Usabilità: una mano, schermo da 360 px in su, pulsanti grandi, leggibile all'aperto.
+
+## Schermate cucina e bar
+- Una pagina web per reparto, a schermo intero, aggiornata in tempo reale.
+- All'invio, l'ordine viene diviso per reparto: la cucina vede solo i piatti, il bar solo le bevande.
+- Ogni scheda mostra: numero del tavolo (o "Banco"), ora di invio, minuti di attesa, cameriere,
+  righe con quantità e note.
+- **Priorità**: strettamente in ordine di arrivo al server. Il più vecchio è il primo.
+- **Più pagine**: il numero di schede per pagina si adatta allo schermo. La pagina 1 contiene
+  sempre i più vecchi; indicatore "pagina x di y" e numero totale in attesa; frecce e, a scelta,
+  rotazione automatica. Un ordine troppo lungo continua, non viene tagliato.
+- Un'aggiunta allo stesso tavolo è una nuova scheda, in fondo alla coda.
+- **Consegnato**: la scheda sparisce dalla coda del reparto. Si segna dalla postazione o dal
+  telefono del cameriere. Annullabile se premuto per sbaglio (torna al suo posto).
+- Una riga stornata in cassa sparisce o è evidenziata come annullata.
+- Se la connessione cade, avviso ben visibile: la coda a schermo potrebbe non essere aggiornata.
+- Segnale visivo (e sonoro, disattivabile) per un nuovo ordine.
+
+## Ciclo di vita
+1. Ordine inviato: compare nei reparti e nel conto del tavolo.
+2. Consegnato: sparisce dai reparti, **resta nel conto**.
+3. Conto pagato: archiviato, sparisce dalle viste operative, il tavolo torna libero.
+4. Gli ordini archiviati non si cancellano: servono per il report finale.
+
+Pagare non segna nulla come consegnato: le schede restano in coda finché non vengono
+consegnate. Chiudendo un conto con consegne in sospeso, la cassa riceve un avviso.
+
+## Computer di cassa
+- **Dashboard**: tavoli aperti, ordini in arrivo e conti richiesti, senza ricaricare.
+- **Conto**: numero del tavolo, righe, coperto, totale. Si consulta a schermo per il pagamento.
+  Storno con motivo; sconto solo ADMIN.
+- **Chiusura conto**: "Segna come pagato" libera il tavolo. Il pagamento avviene fuori dal
+  software: nessun metodo di pagamento, POS, resto o cassetto.
+- **Vendita al banco**: ordine senza tavolo, chiuso subito.
+- **Archivio**: conti pagati consultabili in sola lettura.
+- **Riepilogo serata**: quantità per prodotto, totale dei conti chiusi, storni; export CSV.
+  È un riepilogo organizzativo, non contabile.
+- **Report finale del festival** (ADMIN): quantità vendute per prodotto, per reparto e per
+  giornata, totale dei conti pagati, storni; export CSV. Esclude le righe stornate dalle vendite.
+  La giornata finisce alle 04:00, così gli ordini dopo mezzanotte restano nella serata.
+
+## Conto in PDF (stampa simulata)
+- Solo su richiesta, dalla cassa. Mai automatico.
+- Contiene: nome del festival, **numero del tavolo** in grande (oppure "Banco"), data e ora,
+  righe con quantità e prezzo, coperto, sconti, totale, dicitura "Documento non fiscale".
+- Il PDF si apre nel browser; si può rigenerare quante volte serve.
+- Un conto modificato dopo la generazione va rigenerato.
+- Formato scelto in configurazione, con anteprima:
+
+| Formato | Larghezza x altezza | Comportamento |
+|---|---|---|
+| Rotolo 58 mm | 58 mm x variabile | una pagina, altezza in base al contenuto |
+| Rotolo 80 mm (predefinito) | 80 mm x variabile | come sopra |
+| A6, A5, A4 | misure standard | più pagine se serve |
+| Personalizzato | in millimetri | altezza fissa o variabile |
+
+- Margini e dimensione del testo si adattano al formato. Nessun testo tagliato o sovrapposto.
+- Su più pagine: numero del tavolo su ogni pagina, "pagina x di y", totale alla fine.
+
+## Configurazione (ADMIN)
+- Festival (nome, date, intestazione del conto, importo del coperto).
+- Zone e tavoli: numero unico per festival, posti; creazione in blocco (es. da 1 a 60).
+- Categorie e prodotti: nome, prezzo, reparto (cucina, bar), ordine, disponibile sì/no,
+  allergeni.
+- Duplicazione di menù e tavoli da un festival precedente.
+- Formato carta del conto.
+- Utenti.
+
+## Fuori ambito v1
+Qualsiasi aspetto fiscale (a carico dell'organizzatore), pagamenti integrati, stampanti
+fisiche, comande stampate, software desktop, ordini dal cliente via QR, magazzino a quantità, più festival
+in contemporanea, app native.
+
+## Criteri di accettazione
+- [ ] Un utente non autenticato non legge né scrive nulla.
+- [ ] Un cameriere non raggiunge funzioni di cassa o admin, nemmeno chiamando l'URL.
+- [ ] Un ordine inviato compare in cassa entro 2 secondi in rete locale.
+- [ ] Lo stesso invio ripetuto crea un solo ordine.
+- [ ] Due camerieri che aprono lo stesso tavolo non creano due conti.
+- [ ] Un ordine misto compare in cucina e al bar, ciascuno con le sole righe proprie.
+- [ ] La coda rispetta l'ordine di arrivo, anche su più pagine e dopo un ricaricamento.
+- [ ] "Consegnato" toglie la scheda dal reparto ma non dal conto.
+- [ ] Il report finale coincide con le righe dei conti pagati.
+- [ ] Il PDF è corretto in tutti i formati, anche con 40 righe, nomi lunghi, note, accenti ed euro.
+- [ ] Un errore nella generazione del PDF non modifica il conto.
+- [ ] Cambiare un prezzo non altera i conti già registrati.
+- [ ] Tutto funziona con il router scollegato da internet.
+- [ ] Prova di carico: 20 camerieri e 60 tavoli senza errori.
+
+## Decisioni confermate
+- "Consegnato" lo segnano la postazione o il cameriere, ed è annullabile.
+- Un conto pagato prima della consegna lascia l'ordine in coda nel reparto.
+- Nel report la giornata finisce alle 04:00.
+
+## Ipotesi v1 (non bloccanti)
+- Al tavolo si paga alla fine; al banco subito.
+- Le schermate di reparto si adattano a qualsiasi risoluzione; più monitor dello stesso
+  reparto mostrano la stessa coda.
+- La stampante fisica si sceglierà più avanti.
