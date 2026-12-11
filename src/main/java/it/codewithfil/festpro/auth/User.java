@@ -79,6 +79,14 @@ public class User {
         return mustChangePassword;
     }
 
+    void setActive(boolean active) {
+        this.active = active;
+    }
+
+    void resetSecret(String newHash) {
+        secretHash = newHash;
+    }
+
     void changeOwnPassword(String newHash) {
         secretHash = newHash;
         mustChangePassword = false;

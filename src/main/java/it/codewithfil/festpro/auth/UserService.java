@@ -3,9 +3,11 @@ package it.codewithfil.festpro.auth;
 import it.codewithfil.festpro.audit.AuditAction;
 import it.codewithfil.festpro.audit.AuditLog;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +55,33 @@ public class UserService {
         } catch (DataIntegrityViolationException e) {
             throw new DuplicateUsernameException();
         }
+    }
+
+    public User createAs(long adminId, String username, String secret, Role role, Department department) {
+        var user = create(username, secret, role, department);
+        audit.record(AuditAction.USER_CREATED, adminId, user.getUsername());
+        return user;
+    }
+
+    @Transactional(readOnly = true)
+    public List<User> list() {
+        return users.findAll(Sort.by("username"));
+    }
+
+    public void setActive(long adminId, long userId, boolean active) {
+        if (adminId == userId && !active) {
+            throw new SelfDisableException();
+        }
+        var user = users.findById(userId).orElseThrow(UserNotFoundException::new);
+        user.setActive(active);
+        audit.record(active ? AuditAction.USER_ENABLED : AuditAction.USER_DISABLED, adminId, user.getUsername());
+    }
+
+    public void resetSecret(long adminId, long userId, String secret) {
+        var user = users.findById(userId).orElseThrow(UserNotFoundException::new);
+        checkSecret(user.getRole(), secret);
+        user.resetSecret(encoder.encode(secret));
+        audit.record(AuditAction.SECRET_RESET, adminId, user.getUsername());
     }
 
     public void changeOwnPassword(long userId, String currentPassword, String newPassword) {
