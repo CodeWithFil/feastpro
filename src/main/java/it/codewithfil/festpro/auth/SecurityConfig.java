@@ -33,7 +33,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/login", "/css/**").permitAll()
                         .requestMatchers("/api/admin/**", "/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/me", "/api/me/**").authenticated()
+                        .requestMatchers("/api/me/password", "/change-password").hasAnyRole("CASHIER", "STATION")
+                        .requestMatchers("/api/me").authenticated()
                         // Anything else under /api is for waiters and above, unless opened explicitly.
                         .requestMatchers("/api/**").hasRole("WAITER")
                         .anyRequest().authenticated())

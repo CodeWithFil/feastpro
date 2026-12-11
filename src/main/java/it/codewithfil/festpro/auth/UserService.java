@@ -1,5 +1,7 @@
 package it.codewithfil.festpro.auth;
 
+import it.codewithfil.festpro.audit.AuditAction;
+import it.codewithfil.festpro.audit.AuditLog;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -18,8 +20,11 @@ public class UserService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
 
-    UserService(UserRepository users, PasswordEncoder encoder) {
+    private final AuditLog audit;
+
+    UserService(UserRepository users, PasswordEncoder encoder, AuditLog audit) {
         this.users = users;
+        this.audit = audit;
         this.encoder = encoder;
     }
 
@@ -48,6 +53,19 @@ public class UserService {
         } catch (DataIntegrityViolationException e) {
             throw new DuplicateUsernameException();
         }
+    }
+
+    public void changeOwnPassword(long userId, String currentPassword, String newPassword) {
+        var user = users.findById(userId).orElseThrow(UserNotFoundException::new);
+        if (currentPassword == null || !encoder.matches(currentPassword, user.getSecretHash())) {
+            throw new InvalidUserException("La password attuale non è corretta.");
+        }
+        checkSecret(user.getRole(), newPassword);
+        if (currentPassword.equals(newPassword)) {
+            throw new InvalidUserException("La nuova password deve essere diversa da quella attuale.");
+        }
+        user.changeOwnPassword(encoder.encode(newPassword));
+        audit.record(AuditAction.PASSWORD_CHANGED, userId, user.getUsername());
     }
 
     void checkSecret(Role role, String secret) {

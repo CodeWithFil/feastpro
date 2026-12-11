@@ -13,6 +13,11 @@ class PageController {
         return "login";
     }
 
+    @GetMapping("/change-password")
+    String changePassword() {
+        return "change-password";
+    }
+
     @GetMapping("/")
     String home(@AuthenticationPrincipal AppPrincipal user, Model model) {
         model.addAttribute("username", user.username());

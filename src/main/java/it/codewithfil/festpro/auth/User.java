@@ -79,6 +79,11 @@ public class User {
         return mustChangePassword;
     }
 
+    void changeOwnPassword(String newHash) {
+        secretHash = newHash;
+        mustChangePassword = false;
+    }
+
     void requirePasswordChange() {
         mustChangePassword = true;
     }
