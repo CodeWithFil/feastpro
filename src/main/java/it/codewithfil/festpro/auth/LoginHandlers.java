@@ -14,13 +14,17 @@ class LoginHandlers {
 
     private final AuditLog audit;
 
-    LoginHandlers(AuditLog audit) {
+    private final LoginThrottle throttle;
+
+    LoginHandlers(AuditLog audit, LoginThrottle throttle) {
         this.audit = audit;
+        this.throttle = throttle;
     }
 
     void succeeded(HttpServletRequest request, HttpServletResponse response, Authentication authentication)
             throws IOException {
         var user = (AppPrincipal) authentication.getPrincipal();
+        throttle.reset(user.username(), request.getRemoteAddr());
         audit.record(AuditAction.LOGIN_SUCCESS, user.id(), user.username());
         response.sendRedirect(request.getContextPath() + "/");
     }

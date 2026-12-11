@@ -10,6 +10,7 @@
 <main class="narrow">
     <h1>FestPro</h1>
     <p class="notice error" th:if="${param.error}">Nome utente o codice errato.</p>
+    <p class="notice error" th:if="${param.wait}">Troppi tentativi. Aspetta qualche secondo e riprova.</p>
     <p class="notice" th:if="${param.logout}">Sei uscito.</p>
     <form method="post" th:action="@{/login}">
         <label for="username">Nome utente</label>
