@@ -13,6 +13,11 @@ class PageController {
         return "login";
     }
 
+    @GetMapping("/admin/users")
+    String adminUsers() {
+        return "admin/users";
+    }
+
     @GetMapping("/change-password")
     String changePassword() {
         return "change-password";
@@ -21,6 +26,7 @@ class PageController {
     @GetMapping("/")
     String home(@AuthenticationPrincipal AppPrincipal user, Model model) {
         model.addAttribute("username", user.username());
+        model.addAttribute("isAdmin", user.role() == Role.ADMIN);
         model.addAttribute("roleName", switch (user.role()) {
             case WAITER -> "cameriere";
             case CASHIER -> "cassa";
