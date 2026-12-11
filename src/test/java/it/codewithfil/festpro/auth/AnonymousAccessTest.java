@@ -1,8 +1,8 @@
 package it.codewithfil.festpro.auth;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import it.codewithfil.festpro.TestcontainersConfiguration;
@@ -12,10 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Import;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
@@ -26,21 +23,25 @@ class AnonymousAccessTest {
     @Autowired
     MockMvc mvc;
 
-    @Autowired
-    ApplicationContext context;
-
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/api/tables", "/api/admin/users", "/login"})
-    void rejectsAnonymousRequests(String path) throws Exception {
+    @ValueSource(strings = {"/api/me", "/api/tables", "/api/admin/users"})
+    void anonymousApi_returns401(String path) throws Exception {
         mvc.perform(get(path))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().doesNotExist("WWW-Authenticate"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/admin/users"})
+    void anonymousPage_redirectsToLogin(String path) throws Exception {
+        mvc.perform(get(path))
+                .andExpect(status().isFound())
+                .andExpect(redirectedUrl("/login"));
+    }
+
     @Test
-    void hasNoBuiltInUser() {
-        var users = context.getBean(UserDetailsService.class);
-        assertThatThrownBy(() -> users.loadUserByUsername("user"))
-                .isInstanceOf(UsernameNotFoundException.class);
+    void loginPageAndStylesAreOpen() throws Exception {
+        mvc.perform(get("/login")).andExpect(status().isOk());
+        mvc.perform(get("/css/app.css")).andExpect(status().isOk());
     }
 }

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FestPro</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="narrow">
+    <h1>Ciao, <span th:text="${username}">nome</span></h1>
+    <p>Sei entrato come <strong th:text="${roleName}">ruolo</strong>.</p>
+    <p>Tavoli, ordini e conti arriveranno con le prossime versioni.</p>
+    <form method="post" th:action="@{/logout}">
+        <button type="submit" class="secondary">Esci</button>
+    </form>
+</main>
+</body>
+</html>
