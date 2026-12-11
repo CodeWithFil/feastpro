@@ -21,9 +21,9 @@ class DatabaseMigrationTest {
     JdbcTemplate jdbc;
 
     @Test
-    void appliesBaselineMigration() {
+    void appliesAllMigrations() {
         assertThat(flyway.info().current()).isNotNull();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
     }
 
     @Test
