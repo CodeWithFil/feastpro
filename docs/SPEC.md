@@ -16,7 +16,8 @@ con telefoni per i camerieri e un computer alla cassa, anche senza internet.
 - Nessuna pagina e nessuna API utilizzabile senza login (tranne il login).
 - Cameriere: nome utente + PIN di 6 cifre.
 - Cassa, admin e postazioni: nome utente + password. La postazione è legata a un reparto.
-- Dopo 5 tentativi errati l'utente è bloccato per 5 minuti.
+- I tentativi errati non bloccano l'utente. Dopo 5 errori consecutivi si può fare un tentativo
+  ogni 5 secondi; il conteggio si azzera con un accesso riuscito.
 - L'admin crea, disattiva e reimposta gli utenti. La disattivazione chiude subito le sessioni.
 - La sessione dura un turno: 12 ore dal login, non di inattività.
 - Tutti usano il browser: non si installa nulla su telefoni e PC dei reparti.

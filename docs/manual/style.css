@@ -70,3 +70,6 @@ pre code { padding: 0; overflow-wrap: normal; }
 
 details { border-bottom: 1px solid var(--line); padding: 0.6rem 0; }
 summary { cursor: pointer; font-weight: 600; }
+
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: 0.4rem 0.6rem; text-align: left; border-bottom: 1px solid var(--line); }

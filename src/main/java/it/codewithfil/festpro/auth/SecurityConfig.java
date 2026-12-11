@@ -1,29 +1,81 @@
 package it.codewithfil.festpro.auth;
 
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
+import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
 
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, LoginHandlers login, UserRepository users,
+            Clock clock, LoginThrottle throttle) {
+        var loginPage = new LoginUrlAuthenticationEntryPoint("/login");
+        var forbiddenPage = new AccessDeniedHandlerImpl();
         return http
-                .authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+                .addFilterAfter(new SessionGuardFilter(users, clock), SecurityContextHolderFilter.class)
+                .addFilterBefore(new LoginThrottleFilter(throttle), UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(requests -> requests
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/login", "/css/**").permitAll()
+                        .requestMatchers("/api/admin/**", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/me/password", "/change-password").hasAnyRole("CASHIER", "STATION")
+                        .requestMatchers("/api/me").authenticated()
+                        // Anything else under /api is for waiters and above, unless opened explicitly.
+                        .requestMatchers("/api/**").hasRole("WAITER")
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .successHandler(login::succeeded)
+                        .failureHandler(login::failed))
                 .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                        .authenticationEntryPoint((request, response, error) -> {
+                            if (isApi(request)) {
+                                Problems.write(response, HttpStatus.UNAUTHORIZED, "Devi accedere.");
+                            } else {
+                                loginPage.commence(request, response, error);
+                            }
+                        })
+                        .accessDeniedHandler((request, response, error) -> {
+                            if (!isApi(request)) {
+                                forbiddenPage.handle(request, response, error);
+                            } else if (SecurityContextHolder.getContext().getAuthentication() == null) {
+                                // A fetch whose session is gone fails the CSRF check first.
+                                Problems.write(response, HttpStatus.UNAUTHORIZED, "Devi accedere.");
+                            } else {
+                                Problems.write(response, HttpStatus.FORBIDDEN, "Operazione non consentita.");
+                            }
+                        }))
                 .build();
     }
 
-    // Empty on purpose: it stops Spring Boot from creating a default user with a generated password.
+    static boolean isApi(HttpServletRequest request) {
+        return request.getRequestURI().startsWith(request.getContextPath() + "/api/");
+    }
+
     @Bean
-    UserDetailsService userDetailsService() {
-        return new InMemoryUserDetailsManager();
+    RoleHierarchy roleHierarchy() {
+        return RoleHierarchyImpl.fromHierarchy("""
+                ROLE_ADMIN > ROLE_CASHIER
+                ROLE_CASHIER > ROLE_WAITER""");
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

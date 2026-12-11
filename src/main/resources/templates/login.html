@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FestPro: accesso</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="narrow">
+    <h1>FestPro</h1>
+    <p class="notice error" th:if="${param.error}">Nome utente o codice errato.</p>
+    <p class="notice error" th:if="${param.wait}">Troppi tentativi. Aspetta qualche secondo e riprova.</p>
+    <p class="notice" th:if="${param.changed}">Password cambiata. Entra con quella nuova.</p>
+    <p class="notice" th:if="${param.logout}">Sei uscito.</p>
+    <form method="post" th:action="@{/login}">
+        <label for="username">Nome utente</label>
+        <input id="username" name="username" required autocomplete="username" autocapitalize="none" autofocus>
+        <label for="password">PIN o password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button type="submit">Entra</button>
+    </form>
+</main>
+</body>
+</html>

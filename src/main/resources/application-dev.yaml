@@ -5,3 +5,9 @@ spring:
     url: jdbc:mysql://127.0.0.1:${FESTPRO_DB_PORT:3306}/festpro?connectionTimeZone=UTC
     username: festpro
     password: ${FESTPRO_DB_PASSWORD}
+server:
+  servlet:
+    session:
+      cookie:
+        # Plain HTTP only while developing, so that a phone on the LAN can log in.
+        secure: false

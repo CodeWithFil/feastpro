@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: utenti</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Utenti</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+
+    <h2>Nuovo utente</h2>
+    <form id="create-form">
+        <label for="username">Nome utente</label>
+        <input id="username" name="username" required autocapitalize="none" autocomplete="off">
+        <label for="role">Ruolo</label>
+        <select id="role" name="role">
+            <option value="WAITER">Cameriere</option>
+            <option value="CASHIER">Cassa</option>
+            <option value="STATION">Postazione (cucina o bar)</option>
+            <option value="ADMIN">Responsabile</option>
+        </select>
+        <div id="department-field" hidden>
+            <label for="department">Reparto</label>
+            <select id="department" name="department">
+                <option value="KITCHEN">Cucina</option>
+                <option value="BAR">Bar</option>
+            </select>
+        </div>
+        <label for="secret" id="secret-label">PIN di 6 cifre</label>
+        <input id="secret" name="secret" required autocomplete="off">
+        <button type="submit">Crea utente</button>
+    </form>
+
+    <h2>Utenti esistenti</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr><th>Nome</th><th>Ruolo</th><th>Stato</th><th>Azioni</th></tr>
+            </thead>
+            <tbody id="users"></tbody>
+        </table>
+    </div>
+
+    <dialog id="reset-dialog">
+        <form id="reset-form" method="dialog">
+            <p id="reset-title"></p>
+            <label for="reset-secret" id="reset-label">Nuovo codice</label>
+            <input id="reset-secret" name="secret" required autocomplete="off">
+            <button type="submit">Reimposta</button>
+            <button type="button" id="reset-cancel" class="secondary">Annulla</button>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/users.js}"></script>
+</body>
+</html>
