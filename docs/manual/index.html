@@ -13,6 +13,7 @@
   <nav aria-label="Indice">
     <a href="#stato">A che punto è</a>
     <a href="#preparazione">Preparazione</a>
+    <a href="#accesso">Accesso e utenti</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
@@ -22,11 +23,12 @@
 <main>
   <section id="stato">
     <h2>A che punto è</h2>
-    <p class="note">FestPro non si può ancora usare in un festival. C'è lo scheletro:
-      l'app parte, prepara il database e risponde <code>401</code> (accesso negato) a ogni
-      richiesta. Il login, i tavoli e gli ordini arrivano con le prossime tappe.</p>
-    <p>Per questo il manuale, oggi, serve a chi deve avviare il progetto sul proprio computer.
-      Le istruzioni per camerieri, cassa, cucina e bar si aggiungeranno insieme alle funzioni.</p>
+    <p class="note">FestPro non si può ancora usare in un festival. Oggi c'è l'accesso: si entra
+      con il proprio utente e l'admin gestisce gli utenti. Tavoli, ordini e conti arrivano con
+      le prossime tappe, e dopo il login si vede solo una pagina di benvenuto.</p>
+    <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
+      utenti. Le istruzioni per camerieri, cassa, cucina e bar si aggiungeranno insieme alle
+      funzioni.</p>
   </section>
 
   <section id="preparazione">
@@ -45,11 +47,65 @@
         repository.
       </li>
       <li>
+        In <code>.env</code> scrivi anche il primo utente admin, con una password di almeno 8
+        caratteri: <code>FESTPRO_ADMIN_USERNAME=</code> e <code>FESTPRO_ADMIN_PASSWORD=</code>.
+        Servono solo finché non esiste un admin: dopo il primo avvio puoi cancellare la password
+        dal file.
+      </li>
+      <li>
         Indica a Maven dove si trova il JDK 21. Adatta il percorso se il tuo è diverso; vale
         solo per la finestra di PowerShell aperta.
         <pre><code>$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'</code></pre>
       </li>
     </ol>
+  </section>
+
+  <section id="accesso">
+    <h2>Accesso e utenti</h2>
+
+    <h3>Chi può fare cosa</h3>
+    <table>
+      <thead><tr><th>Ruolo</th><th>Come entra</th><th>Per ora vede</th></tr></thead>
+      <tbody>
+        <tr><td>Cameriere</td><td>nome utente e PIN di 6 cifre</td><td>la pagina di benvenuto</td></tr>
+        <tr><td>Cassa</td><td>nome utente e password</td><td>la pagina di benvenuto</td></tr>
+        <tr><td>Postazione (cucina o bar)</td><td>nome utente e password</td><td>la pagina di benvenuto</td></tr>
+        <tr><td>Responsabile (admin)</td><td>nome utente e password</td><td>benvenuto e gestione utenti</td></tr>
+      </tbody>
+    </table>
+    <p>La cassa può fare tutto ciò che fa il cameriere, e l'admin tutto ciò che fa la cassa.
+      La postazione è un caso a parte e non ha i permessi del cameriere.</p>
+
+    <h3>Il primo accesso dell'admin</h3>
+    <p>Al primo avvio l'app crea l'admin con i valori scritti in <code>.env</code>. Se mancano,
+      scrive un avviso nel terminale e resta senza admin. Alla prima entrata l'app chiede di
+      cambiare la password; dopo il cambio si rientra con quella nuova.</p>
+
+    <h3>Creare e gestire gli utenti</h3>
+    <p>Dalla pagina di benvenuto l'admin apre <strong>Gestisci gli utenti</strong>.</p>
+    <ul>
+      <li><strong>Nuovo utente:</strong> nome da 3 a 32 caratteri (lettere, cifre, punto,
+        trattino, trattino basso; le maiuscole diventano minuscole). Il PIN e la password li
+        sceglie l'admin. Per una postazione si indica anche il reparto.</li>
+      <li><strong>Disattiva:</strong> chi è già entrato viene fatto uscire alla richiesta
+        successiva. <strong>Riattiva</strong> rimette l'utente in servizio. Non si può
+        disattivare il proprio utente.</li>
+      <li><strong>Reimposta:</strong> assegna un nuovo PIN o una nuova password e chiude le
+        sessioni dell'utente.</li>
+    </ul>
+    <p>Ruolo e reparto non si cambiano e gli utenti non si cancellano: per cambiare ruolo si
+      crea un altro utente e si disattiva il vecchio.</p>
+    <p class="note">Crea un secondo admin appena puoi. Se l'unico admin dimentica la password,
+      oggi non c'è una procedura di recupero.</p>
+
+    <h3>Durata e tentativi sbagliati</h3>
+    <ul>
+      <li>Si resta dentro per 12 ore dal login, anche usando l'app di continuo: poi si rifà il
+        login. Se riavvii il server, escono tutti.</li>
+      <li>Un tentativo sbagliato non blocca nessuno. Dopo 5 errori di fila, per lo stesso nome
+        e lo stesso dispositivo, si può riprovare una volta ogni 5 secondi. Un accesso riuscito
+        azzera il conteggio, e un riavvio del server pure.</li>
+    </ul>
   </section>
 
   <section id="avvio">
@@ -60,8 +116,9 @@
     <pre><code>./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"</code></pre>
     <p>Quando nel terminale compare <code>Started FestProApplication</code>, l'app ascolta
       sulla porta 8080. Per controllare, da un secondo terminale:</p>
-    <pre><code>curl.exe -i http://localhost:8080/</code></pre>
-    <p>La prima riga della risposta deve contenere <code>401</code>.</p>
+    <pre><code>curl.exe -i http://localhost:8080/api/me</code></pre>
+    <p>La prima riga della risposta deve contenere <code>401</code>: senza login non si vede
+      nulla. Nel browser, <code>http://localhost:8080/</code> porta alla pagina di accesso.</p>
     <p>L'app si ferma con <kbd>Ctrl</kbd> + <kbd>C</kbd>. Il database si ferma così, e i dati
       restano:</p>
     <pre><code>docker compose stop db</code></pre>
@@ -83,6 +140,24 @@
       <summary><code>FESTPRO_DB_PASSWORD missing</code></summary>
       <p>Manca il file <code>.env</code>, oppure la password è vuota. Torna alla
         <a href="#preparazione">preparazione</a>.</p>
+    </details>
+
+    <details>
+      <summary>«Troppi tentativi» alla pagina di accesso</summary>
+      <p>Ci sono stati almeno 5 errori di fila. Aspetta 5 secondi e riprova con il nome e il
+        codice giusti.</p>
+    </details>
+
+    <details>
+      <summary>Tutti sono usciti di colpo</summary>
+      <p>Il server è stato riavviato oppure sono passate 12 ore dal login. Basta rifare il
+        login.</p>
+    </details>
+
+    <details>
+      <summary>Non c'è nessun admin</summary>
+      <p>Nel terminale compare l'avviso «Nessun amministratore». Scrivi nome e password
+        (almeno 8 caratteri) in <code>.env</code> e riavvia l'app.</p>
     </details>
 
     <details>

@@ -23,4 +23,6 @@ docker compose up -d --wait db
 Il primo comando avvia il database, il secondo l'app, il terzo esegue i test (serve Docker
 acceso). Maven usa il JDK indicato da `JAVA_HOME`, che deve essere il 21.
 
-Per ora l'app risponde `401` a ogni richiesta: il login arriva con la milestone 1.
+Per il primo accesso scrivi in `.env` anche `FESTPRO_ADMIN_USERNAME` e `FESTPRO_ADMIN_PASSWORD`
+(almeno 8 caratteri): servono solo finché non esiste un admin, che alla prima entrata deve cambiare
+la password. Senza login l'app risponde `401` alle API e rimanda alla pagina di accesso.

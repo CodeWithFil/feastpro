@@ -62,6 +62,8 @@ sul tavolo), non solo dall'interfaccia.
 ## API principali
 | Metodo e percorso | Ruolo minimo |
 |---|---|
+| GET /api/me | qualsiasi utente autenticato |
+| POST /api/me/password | CASHIER, STATION (ADMIN incluso) |
 | GET /api/tables, GET /api/menu | WAITER |
 | POST /api/tables/{id}/bill | WAITER |
 | POST /api/bills/{id}/orders (con client_uuid) | WAITER |
