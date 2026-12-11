@@ -1,4 +1,4 @@
-# FestPro
+# FeastPro
 
 Web-app locale per ordini, cucina, bar e conti di un festival.
 

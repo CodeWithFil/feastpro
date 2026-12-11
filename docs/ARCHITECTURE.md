@@ -24,7 +24,9 @@ Per le postazioni fisse è preferibile il cavo Ethernet.
   Solo nel profilo `dev` il flag Secure è disattivato, per provare in HTTP da un telefono.
 - La sessione scade 12 ore dopo il login.
 - CSRF attivo anche sulle chiamate fetch.
-- PIN e password con BCrypt. Blocco dopo tentativi errati.
+- PIN e password con BCrypt. Nessun blocco. Dopo 5 errori consecutivi, un solo tentativo ogni
+  5 secondi, contato per utente e indirizzo del dispositivo; il controllo vale anche per le
+  richieste parallele. Così chi sbaglia apposta da un altro dispositivo non rallenta il cameriere.
 - Autorizzazione per ruolo lato server su URL e metodi.
 - Registro (audit) di login, storni, sconti, chiusure e riaperture di conto, modifiche a
   prezzi e utenti.
@@ -33,7 +35,7 @@ Per le postazioni fisse è preferibile il cavo Ethernet.
 ## Modello dati
 | Tabella | Campi principali |
 |---|---|
-| user | username, secret_hash, role, department (solo STATION), active, failed_attempts, locked_until, must_change_password |
+| user | username, secret_hash, role, department (solo STATION), active, must_change_password |
 | festival | name, starts_on, ends_on, cover_cents, bill_header, paper_format, paper_width_mm, paper_height_mm (null = variabile), active |
 | area | festival_id, name |
 | dining_table | festival_id, area_id, number, seats; unico (festival_id, number) |

@@ -16,7 +16,7 @@ Ognuna finisce con test verdi, una prova manuale e un commit.
 | # | Contenuto | Fatto quando |
 |---|---|---|
 | 0 | Scheletro, Docker Compose, Flyway, CI | `./mvnw verify` passa |
-| 1 | Utenti, ruoli, login, blocco | test di accesso negato verdi |
+| 1 | Utenti, ruoli, login | test di accesso negato verdi |
 | 2 | Configurazione: festival, tavoli, menù | un admin prepara un festival da zero |
 | 3 | Telefono: tavoli, coperti, ordine, idempotenza | ordine inviato da un telefono vero |
 | 4 | Cucina e bar: ticket per reparto, SSE, coda, pagine, consegnato (anche dal telefono) | ordine seguito da telefono a monitor |
