@@ -35,6 +35,11 @@ function button(label, onClick, secondary) {
     return element;
 }
 
+// Opens a PDF in a new tab. Called from a click, so the browser does not block it.
+function openPdf(url) {
+    window.open(url, '_blank', 'noopener');
+}
+
 async function activeFestival() {
     const festivals = await apiFetch('/api/admin/festivals');
     return festivals.find(f => f.active) || null;

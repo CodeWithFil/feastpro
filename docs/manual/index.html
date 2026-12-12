@@ -18,6 +18,7 @@
     <a href="#telefono">Il telefono del cameriere</a>
     <a href="#reparti">Cucina e bar</a>
     <a href="#cassa">La cassa</a>
+    <a href="#pdf">Il conto in PDF</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
@@ -31,7 +32,7 @@
       preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. I camerieri
       aprono i tavoli e mandano gli ordini dal telefono, e cucina e bar li vedono subito sulla
       propria schermata. La cassa segue i conti, storna le righe, segna i conti come pagati e fa le
-      vendite al banco. Manca ancora il conto in PDF.</p>
+      vendite al banco. Il conto si apre anche in PDF, nel formato scelto, con un'anteprima in configurazione.</p>
     <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
       impostazioni da cambiare.</p>
     <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
@@ -270,6 +271,39 @@
     <p><em>Archivio</em> mostra, in sola lettura, i conti pagati e annullati di una giornata
       (oggi, se non scegli la data). <em>Prodotti esauriti</em> segna un prodotto come esaurito o
       di nuovo disponibile: i camerieri lo vedono ma non lo possono ordinare.</p>
+  </section>
+
+  <section id="pdf">
+    <h2>Il conto in PDF</h2>
+    <p>Il conto in PDF è la stampa simulata: FestPro non parla con nessuna stampante. Si genera solo
+      quando lo chiedi, mai da solo, e si può rifare quante volte serve. Non ha valore fiscale e lo
+      dice in fondo: «Documento non fiscale».</p>
+
+    <h3>Dalla cassa</h3>
+    <p>Nella pagina di un conto premi <em>Conto PDF</em>: si apre in una nuova scheda del browser, da
+      dove lo guardi o lo stampi. Funziona anche per i conti già pagati, annullati e per le vendite al
+      banco. Se il conto cambia dopo, per esempio con uno storno, premi di nuovo il pulsante: il PDF
+      si rifà dai dati di adesso.</p>
+    <p>Sul conto compaiono il nome del festival e la sua intestazione, il numero del tavolo in grande
+      (o «Banco 12»), data e ora, le righe con quantità e prezzo, il coperto, lo sconto e il totale. Le
+      righe stornate non ci sono: resta la quantità che il cliente paga.</p>
+
+    <h3>Il formato della carta</h3>
+    <p>Il formato lo sceglie l'admin nella pagina <em>Festival</em>: rotolo 58 mm, rotolo 80 mm (quello
+      predefinito), A6, A5, A4 o personalizzato. Il rotolo ha una pagina sola, alta quanto serve. Gli
+      altri formati vanno su più pagine se il conto è lungo: il tavolo compare su ogni pagina, in
+      fondo c'è «pagina x di y» e il totale sta nell'ultima. Nel personalizzato la larghezza va da
+      30 a 300 mm; l'altezza, se la scrivi, è fissa, altrimenti la pagina si adatta.</p>
+
+    <h3>L'anteprima</h3>
+    <p>Per vedere com'è il conto prima del festival, nella pagina <em>Festival</em> premi
+      <em>Anteprima del conto</em> sul festival che ti interessa. Si apre un conto di prova lungo, con
+      nomi lunghi, note, accenti ed euro, nel formato salvato. Se cambi formato, salva e riapri
+      l'anteprima.</p>
+
+    <h3>Se il PDF non si genera</h3>
+    <p>Compare l'avviso «Non riesco a generare il PDF». Il conto non cambia e puoi riprovare. Il font
+      del PDF (DejaVu Sans, licenza libera) sta dentro il programma: non serve internet.</p>
   </section>
 
   <section id="avvio">

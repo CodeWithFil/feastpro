@@ -74,6 +74,7 @@ function card(festival) {
         + centsToEuros(festival.coverCents) + ' €. Conto: ' + paper + '.'));
     const actions = el('div');
     actions.appendChild(button('Modifica', () => startEditing(festival), true));
+    actions.appendChild(button('Anteprima del conto', () => openPdf('/api/admin/festivals/' + festival.id + '/paper-preview'), true));
     if (!festival.active) {
         actions.appendChild(button('Attiva', () => run(async () => {
             await apiFetch('/api/admin/festivals/' + festival.id + '/activate', { method: 'POST' });

@@ -53,6 +53,7 @@ function renderActions() {
     } else if (bill.status === 'PAID' && bill.tableId != null && isAdmin) {
         actions.push(button('Riapri il conto', () => run(reopenBill), true));
     }
+    actions.push(button('Conto PDF', () => openPdf('/api/bills/' + billId + '/pdf'), true));
     document.getElementById('actions').replaceChildren(...actions);
 }
 

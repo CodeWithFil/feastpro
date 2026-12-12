@@ -137,6 +137,12 @@ Regole di v1 per la cassa:
 - Margini e dimensione del testo si adattano al formato. Nessun testo tagliato o sovrapposto.
 - Su più pagine: numero del tavolo su ogni pagina, "pagina x di y", totale alla fine.
 
+Regole di v1 per il PDF:
+- Il PDF mostra solo le quantità non stornate, con data e ora della generazione.
+- Si genera anche per conti pagati, annullati e per le vendite al banco.
+- L'anteprima (ADMIN) usa il formato salvato e un conto di prova di 40 righe.
+- Un errore nella generazione risponde con un avviso e non cambia il conto.
+
 ## Configurazione (ADMIN)
 - Festival (nome, date, intestazione del conto, importo del coperto). Il festival attivo è uno
   solo: tavoli e menù si preparano su quello. Il primo festival creato è già attivo.
