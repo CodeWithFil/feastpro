@@ -17,6 +17,7 @@
     <a href="#festival">Preparare un festival</a>
     <a href="#telefono">Il telefono del cameriere</a>
     <a href="#reparti">Cucina e bar</a>
+    <a href="#cassa">La cassa</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
@@ -29,8 +30,8 @@
     <p class="note">FestPro non si può ancora usare in un festival. Oggi ci sono l'accesso e la
       preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. I camerieri
       aprono i tavoli e mandano gli ordini dal telefono, e cucina e bar li vedono subito sulla
-      propria schermata. La cassa arriva con una prossima tappa: per ora gli ordini si vedono
-      solo nel conto del tavolo.</p>
+      propria schermata. La cassa segue i conti, storna le righe, segna i conti come pagati e fa le
+      vendite al banco. Manca ancora il conto in PDF.</p>
     <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
       impostazioni da cambiare.</p>
     <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
@@ -224,6 +225,51 @@
       La pagina riprova da sola e, appena torna la rete, rilegge tutto. Se la sessione è finita,
       ti riporta all'accesso. La sessione dura 12 ore: a ogni turno la schermata va riaperta e
       si rientra con la password.</p>
+  </section>
+
+  <section id="cassa">
+    <h2>La cassa</h2>
+    <p>La cassa usa un utente di tipo cassa (o l'admin, che può fare tutto): entra dal computer e
+      apre <em>Cassa</em> dalla pagina iniziale. Qui il pagamento resta fuori dal programma: FestPro
+      segna solo che il conto è pagato. Non ci sono metodi di pagamento, resto o cassetto, e il
+      conto non ha valore fiscale.</p>
+
+    <h3>I conti aperti</h3>
+    <p>La prima pagina elenca i tavoli con un conto aperto, senza ricaricare. Quelli che hanno
+      chiesto il conto stanno in cima, con il bordo doppio. Ogni riquadro mostra coperti, totale,
+      quante schede non sono ancora state consegnate e l'ora dell'ultimo ordine. Se la connessione
+      cade compare una striscia rossa: l'elenco potrebbe non essere aggiornato.</p>
+
+    <h3>Il conto</h3>
+    <p>Aprendo un riquadro vedi le righe, il coperto, lo sconto e il totale. Puoi correggere i
+      coperti di uno alla volta, anche in meno: il cameriere può solo aumentarli.
+      <em>Storna</em> toglie una riga, o solo una parte (per esempio 1 di 3), e chiede sempre il
+      motivo. La riga stornata resta visibile, barrata, anche sulla schermata di cucina e bar; se
+      sono stornate tutte le righe, la scheda sparisce dalla coda. Se tutte le righe sono
+      stornate, <em>Annulla il conto</em> libera il tavolo.</p>
+    <p>Lo sconto lo imposta solo l'admin, come importo in euro, da zero fino al totale delle righe e
+      dei coperti. Non si può stornare una riga se poi lo sconto supererebbe il totale: riducilo
+      prima.</p>
+
+    <h3>Segnare come pagato</h3>
+    <p><em>Segna come pagato</em> chiude il conto e libera il tavolo. Se ci sono schede non ancora
+      consegnate, il programma lo chiede prima: restano in coda a cucina e bar finché non le
+      consegna qualcuno. Un conto pagato per errore lo riapre solo l'admin con <em>Riapri il
+      conto</em>, e solo se il tavolo è ancora libero. Resta traccia di chi ha chiuso, scontato o
+      riaperto.</p>
+
+    <h3>Vendita al banco</h3>
+    <p><em>Vendita al banco</em> serve per chi ordina senza tavolo: scegli i prodotti e premi
+      <em>Registra la vendita</em>. Il conto nasce già pagato, senza coperto, con un numero
+      progressivo che riparte da 1 ogni giornata. Se il server non risponde, la vendita resta
+      «non registrata» e <em>Riprova</em> non crea un doppione.</p>
+    <p>La giornata finisce alle 04:00 (ora italiana, <code>festpro.zone</code> nella
+      configurazione): un banco venduto all'una di notte conta nella serata precedente.</p>
+
+    <h3>Archivio e prodotti esauriti</h3>
+    <p><em>Archivio</em> mostra, in sola lettura, i conti pagati e annullati di una giornata
+      (oggi, se non scegli la data). <em>Prodotti esauriti</em> segna un prodotto come esaurito o
+      di nuovo disponibile: i camerieri lo vedono ma non lo possono ordinare.</p>
   </section>
 
   <section id="avvio">

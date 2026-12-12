@@ -110,6 +110,15 @@ consegnate. Chiudendo un conto con consegne in sospeso, la cassa riceve un avvis
   totale = righe + coperti − sconti. Le quantità si assegnano alla giornata dell'ordine, gli
   incassi alla giornata di chiusura del conto: i due totali giornalieri possono differire.
 
+Regole di v1 per la cassa:
+- Chiudere un conto con schede non consegnate non è bloccato: la cassa riceve un avviso e le schede
+  restano in coda.
+- Lo storno chiede un motivo (fino a 200 caratteri) e non si fa se lo sconto supererebbe il totale.
+- Lo sconto va da 0 al totale di righe e coperti. Un conto si annulla dalla cassa solo se ogni riga
+  è stornata.
+- La riapertura vale solo per i conti con tavolo, e solo se il tavolo è libero.
+- L'archivio mostra pagati e annullati di una giornata (04:00-04:00), oggi per impostazione.
+
 ## Conto in PDF (stampa simulata)
 - Solo su richiesta, dalla cassa. Mai automatico.
 - Contiene: nome del festival, **numero del tavolo** in grande (oppure "Banco"), data e ora,

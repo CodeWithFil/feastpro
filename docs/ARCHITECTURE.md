@@ -146,6 +146,24 @@ Reparti (milestone 4):
 Consegna e annullo bloccano la riga della scheda e si possono ripetere senza effetto. La risposta porta
 `serverTime`: i minuti di attesa si calcolano con l'ora del server, non con quella del monitor.
 
+Cassa (milestone 5):
+
+| Percorso | Funzione |
+|---|---|
+| POST /api/order-lines/{id}/void | storno di una riga, con quantità e motivo (CASHIER) |
+| POST /api/bills/{id}/close | segna pagato; risponde con `pendingTickets` (CASHIER) |
+| PUT /api/bills/{id}/discount, POST /api/bills/{id}/reopen | sconto e riapertura (ADMIN) |
+| POST /api/bills/{id}/cancel | il cameriere solo senza ordini; la cassa anche se ogni riga è stornata |
+| GET /api/cashier/bills, GET /api/archive/bills?day= | conti aperti e archivio di una giornata (CASHIER) |
+| PATCH /api/products/{id}/availability | esaurito sì/no (CASHIER) |
+| POST /api/counter-sales | vendita al banco idempotente: 201 nuova, 200 ripetuta (CASHIER) |
+| GET /cashier, /cashier/bills/{id}, /cashier/counter, /cashier/archive, /cashier/availability | pagine della cassa |
+
+La migrazione V8 aggiunge `line_void` e `bill.business_day`, con unico (festival_id, business_day,
+counter_number). La giornata (`BusinessDay`) finisce alle 04:00 nel fuso `festpro.zone` (predefinito
+Europe/Rome). Le vendite al banco si mettono in fila bloccando la riga del festival attivo, così i
+numeri non si ripetono. Totale = righe non stornate + coperti × coperto del conto − sconto.
+
 ## Conto in PDF
 - Interfaccia `BillRenderer`; implementazione v1 `PdfBillRenderer`.
 - Template Thymeleaf (XHTML + CSS 2.1, niente flexbox o grid) convertito con openhtmltopdf,
