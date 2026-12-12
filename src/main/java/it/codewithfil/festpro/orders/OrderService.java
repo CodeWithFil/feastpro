@@ -44,11 +44,13 @@ public class OrderService {
     private final CategoryRepository categories;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final LineVoidRepository voids;
 
     OrderService(BillRepository bills, CustomerOrderRepository orders, DepartmentTicketRepository tickets,
             OrderLineRepository lines, ProductRepository products, CategoryRepository categories, Clock clock,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, LineVoidRepository voids) {
         this.events = events;
+        this.voids = voids;
         this.bills = bills;
         this.orders = orders;
         this.tickets = tickets;
@@ -127,16 +129,18 @@ public class OrderService {
             return List.of();
         }
         var found = tickets.findByOrderIdInOrderByIdAsc(list.stream().map(CustomerOrder::getId).toList());
-        var linesByTicket = lines.findByTicketIdInOrderByIdAsc(found.stream().map(DepartmentTicket::getId).toList())
-                .stream().collect(Collectors.groupingBy(OrderLine::getTicketId));
+        var allLines = lines.findByTicketIdInOrderByIdAsc(found.stream().map(DepartmentTicket::getId).toList());
+        var voided = voids.voidedByLine(allLines.stream().map(OrderLine::getId).toList());
+        var linesByTicket = allLines.stream().collect(Collectors.groupingBy(OrderLine::getTicketId));
         Map<Long, List<DepartmentTicket>> ticketsByOrder = found.stream()
                 .collect(Collectors.groupingBy(DepartmentTicket::getOrderId));
         return list.stream().map(order -> new BillView.OrderView(order.getId(), order.getCreatedAt(),
                 ticketsByOrder.getOrDefault(order.getId(), List.of()).stream()
-                        .map(t -> new BillView.TicketView(t.getId(), t.getDepartment(),
+                        .map(t -> new BillView.TicketView(t.getId(), t.getDepartment(), t.getStatus(),
                                 linesByTicket.getOrDefault(t.getId(), List.of()).stream()
                                         .map(l -> new BillView.LineView(l.getId(), l.getNameSnapshot(),
-                                                l.getPriceCentsSnapshot(), l.getQty(), l.getNote()))
+                                                l.getPriceCentsSnapshot(), l.getQty(), l.getNote(),
+                                                voided.getOrDefault(l.getId(), 0)))
                                         .toList()))
                         .toList())).toList();
     }

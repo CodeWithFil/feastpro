@@ -62,11 +62,11 @@ public class BillService {
         var number = bill.getTableId() == null ? null
                 : tables.findById(bill.getTableId()).map(t -> t.getNumber()).orElse(null);
         var orders = orderService.viewsOf(billId);
-        int linesTotal = orders.stream().flatMap(o -> o.tickets().stream()).flatMap(t -> t.lines().stream())
-                .mapToInt(l -> l.priceCents() * l.qty()).sum();
-        int total = linesTotal + bill.getCovers() * bill.getCoverCentsSnapshot() - bill.getDiscountCents();
-        return new BillView(bill.getId(), bill.getTableId(), number, bill.getStatus(), bill.getCovers(),
-                bill.getCoverCentsSnapshot(), bill.getDiscountCents(), total, orders);
+        int total = BillView.linesTotal(orders) + bill.getCovers() * bill.getCoverCentsSnapshot()
+                - bill.getDiscountCents();
+        return new BillView(bill.getId(), bill.getTableId(), number, bill.getCounterNumber(), bill.getStatus(),
+                bill.getCovers(), bill.getCoverCentsSnapshot(), bill.getDiscountCents(), total,
+                BillView.pendingTickets(orders), orders);
     }
 
     /** Waiters can only raise the covers; the cashier can also lower them. */
@@ -81,6 +81,7 @@ public class BillService {
             throw new ConfigConflictException("Solo la cassa può ridurre i coperti.");
         }
         bill.setCovers(covers);
+        ensureDiscountFits(bill);
         var saved = bills.saveAndFlush(bill);
         tablesChanged();
         return saved;
@@ -116,6 +117,18 @@ public class BillService {
         bill.close(BillStatus.CANCELLED, userId, Instant.now(clock));
         bills.saveAndFlush(bill);
         tablesChanged();
+    }
+
+    /** Lines minus voids plus covers: the most a discount may take off. */
+    int gross(Bill bill) {
+        return BillView.linesTotal(orderService.viewsOf(bill.getId()))
+                + bill.getCovers() * bill.getCoverCentsSnapshot();
+    }
+
+    void ensureDiscountFits(Bill bill) {
+        if (bill.getDiscountCents() > gross(bill)) {
+            throw new ConfigConflictException("Lo sconto supera il totale: riducilo prima.");
+        }
     }
 
     private void tablesChanged() {

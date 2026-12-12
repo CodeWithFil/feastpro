@@ -8,6 +8,7 @@ import it.codewithfil.festpro.orders.CustomerOrder;
 import it.codewithfil.festpro.orders.CustomerOrderRepository;
 import it.codewithfil.festpro.orders.DepartmentTicket;
 import it.codewithfil.festpro.orders.DepartmentTicketRepository;
+import it.codewithfil.festpro.orders.LineVoidRepository;
 import it.codewithfil.festpro.orders.OrderLine;
 import it.codewithfil.festpro.orders.OrderLineRepository;
 import it.codewithfil.festpro.orders.TicketStatus;
@@ -35,9 +36,12 @@ public class TicketQueryService {
     private final DiningTableRepository tables;
     private final UserRepository users;
     private final Clock clock;
+    private final LineVoidRepository voids;
 
     TicketQueryService(DepartmentTicketRepository tickets, OrderLineRepository lines, CustomerOrderRepository orders,
-            BillRepository bills, DiningTableRepository tables, UserRepository users, Clock clock) {
+            BillRepository bills, DiningTableRepository tables, UserRepository users, Clock clock,
+            LineVoidRepository voids) {
+        this.voids = voids;
         this.tickets = tickets;
         this.lines = lines;
         this.orders = orders;
@@ -60,8 +64,9 @@ public class TicketQueryService {
         if (found.isEmpty()) {
             return new TicketCard.Queue(now, List.of());
         }
-        var linesByTicket = lines.findByTicketIdInOrderByIdAsc(ids(found, DepartmentTicket::getId)).stream()
-                .collect(Collectors.groupingBy(OrderLine::getTicketId));
+        var allLines = lines.findByTicketIdInOrderByIdAsc(ids(found, DepartmentTicket::getId));
+        var voided = voids.voidedByLine(allLines.stream().map(OrderLine::getId).toList());
+        var linesByTicket = allLines.stream().collect(Collectors.groupingBy(OrderLine::getTicketId));
         var orderById = byId(orders.findAllById(ids(found, DepartmentTicket::getOrderId)), CustomerOrder::getId);
         var billById = byId(bills.findAllById(ids(orderById.values(), CustomerOrder::getBillId)), Bill::getId);
         var tableById = byId(tables.findAllById(billById.values().stream().map(Bill::getTableId)
@@ -74,11 +79,12 @@ public class TicketQueryService {
             var table = bill.getTableId() == null ? null : tableById.get(bill.getTableId());
             var waiter = waiterById.get(order.getWaiterId());
             var cardLines = linesByTicket.getOrDefault(ticket.getId(), List.of()).stream()
-                    .map(l -> new TicketCard.Line(l.getNameSnapshot(), l.getQty(), l.getNote())).toList();
+                    .map(l -> new TicketCard.Line(l.getNameSnapshot(), l.getQty(), l.getNote(),
+                            voided.getOrDefault(l.getId(), 0))).toList();
             return new TicketCard(ticket.getId(), ticket.getDepartment(), bill.getId(),
                     table == null ? null : table.getNumber(), bill.getCounterNumber(), ticket.getCreatedAt(),
                     waiter == null ? "" : waiter.getUsername(), cardLines);
-        }).toList();
+        }).filter(card -> card.lines().stream().anyMatch(l -> l.qty() > l.voidedQty())).toList();
         return new TicketCard.Queue(now, cards);
     }
 
