@@ -45,6 +45,11 @@ class PageController {
         return "waiter/tables";
     }
 
+    @GetMapping("/waiter/pending")
+    String waiterPending() {
+        return "waiter/pending";
+    }
+
     @GetMapping("/waiter/bills/{id}")
     String waiterBill(@PathVariable long id, Model model) {
         model.addAttribute("billId", id);

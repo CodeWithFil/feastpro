@@ -244,4 +244,12 @@ document.getElementById('move').addEventListener('click', () => run(async () => 
 }));
 document.getElementById('move-cancel').addEventListener('click', () => moveDialog.close());
 
+openStream({
+    onState: connected => { document.getElementById('stale').hidden = connected; },
+    onChange: event => {
+        if (event.reconnected || event.kind === 'TABLES') {
+            loadBill();
+        }
+    }
+});
 run(refresh);

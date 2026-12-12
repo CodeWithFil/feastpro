@@ -13,6 +13,7 @@
     <p><a th:href="@{/waiter}">Tutti i tavoli</a></p>
     <h1 id="title">Tavolo</h1>
     <p id="message" class="notice" role="alert" hidden></p>
+    <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: il conto potrebbe non essere aggiornato.</p>
     <p id="gone" class="notice error" hidden>Questo conto non c'è più o è già chiuso. <a th:href="@{/waiter}">Torna ai tavoli</a>.</p>
 
     <div id="content" hidden>
@@ -52,6 +53,7 @@
 <script th:src="@{/js/api.js}"></script>
 <script th:src="@{/js/money.js}"></script>
 <script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/stream.js}"></script>
 <script th:src="@{/js/waiter-bill.js}"></script>
 </body>
 </html>

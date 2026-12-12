@@ -436,3 +436,13 @@ main.station-cards {
     gap: 0.4rem;
     align-items: center;
 }
+
+/* Waiter: tickets still to deliver */
+.pending-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.pending-list .station-card {
+    height: auto;
+}

@@ -14,6 +14,7 @@
     <h1>Tavoli</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: l'elenco potrebbe non essere aggiornato.</p>
+    <p><a th:href="@{/waiter/pending}">Da consegnare</a></p>
     <button type="button" id="refresh" class="secondary">Aggiorna</button>
     <div id="map"></div>
 
@@ -28,6 +29,7 @@
 </main>
 <script th:src="@{/js/api.js}"></script>
 <script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/stream.js}"></script>
 <script th:src="@{/js/waiter-tables.js}"></script>
 </body>
 </html>

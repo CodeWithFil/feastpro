@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: da consegnare</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/waiter}">Tutti i tavoli</a></p>
+    <h1>Da consegnare</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: l'elenco potrebbe non essere aggiornato.</p>
+    <div id="list" class="pending-list"></div>
+</main>
+<div id="undo-bar" class="station-undo" role="status" hidden>
+    <span>Consegnato.</span>
+    <button type="button" id="undo-button">Annulla</button>
+</div>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/stream.js}"></script>
+<script th:src="@{/js/waiter-pending.js}"></script>
+</body>
+</html>
