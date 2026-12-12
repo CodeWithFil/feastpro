@@ -30,6 +30,9 @@ public class Bill {
     @Column(name = "counter_number")
     private Integer counterNumber;
 
+    @Column(name = "business_day", updatable = false)
+    private java.time.LocalDate businessDay;
+
     @Column(nullable = false)
     private int covers;
 
@@ -72,6 +75,21 @@ public class Bill {
         this.status = BillStatus.OPEN;
     }
 
+    /** A sale at the counter: no table, no covers, numbered within its business day. */
+    static Bill counterSale(long festivalId, int counterNumber, java.time.LocalDate businessDay, long openedBy,
+            Instant openedAt) {
+        var bill = new Bill();
+        bill.festivalId = festivalId;
+        bill.counterNumber = counterNumber;
+        bill.businessDay = businessDay;
+        bill.covers = 0;
+        bill.coverCentsSnapshot = 0;
+        bill.openedBy = openedBy;
+        bill.openedAt = openedAt;
+        bill.status = BillStatus.OPEN;
+        return bill;
+    }
+
     void setCovers(int covers) {
         this.covers = covers;
     }
@@ -86,6 +104,17 @@ public class Bill {
         this.closedAt = at;
     }
 
+    void setDiscountCents(int discountCents) {
+        this.discountCents = discountCents;
+    }
+
+    /** Takes a paid bill back to work. */
+    void reopen() {
+        this.status = BillStatus.OPEN;
+        this.closedBy = null;
+        this.closedAt = null;
+    }
+
     void moveTo(long tableId) {
         this.tableId = tableId;
     }
@@ -96,6 +125,10 @@ public class Bill {
 
     public long getFestivalId() {
         return festivalId;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
     }
 
     public Long getTableId() {

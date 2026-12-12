@@ -7,7 +7,7 @@ import java.util.List;
 public record TicketCard(long id, Department department, long billId, Integer tableNumber, Integer counterNumber,
         Instant createdAt, String waiter, List<Line> lines) {
 
-    public record Line(String name, int qty, String note) {
+    public record Line(String name, int qty, String note, int voidedQty) {
     }
 
     /** The cards plus the server's clock, so screens can count waiting minutes without trusting their own. */

@@ -37,6 +37,12 @@ class BillController {
     record MoveInput(long tableId) {
     }
 
+    record DiscountInput(int discountCents) {
+    }
+
+    record CloseResult(BillStatus status, int pendingTickets) {
+    }
+
     @GetMapping("/api/bills/{id}")
     BillView read(@AuthenticationPrincipal AppPrincipal user, @PathVariable long id) {
         return bills.view(id, user.role() != Role.WAITER);
@@ -63,7 +69,29 @@ class BillController {
     @PostMapping("/api/bills/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void cancel(@AuthenticationPrincipal AppPrincipal user, @PathVariable long id) {
-        bills.cancel(user.id(), id);
+        bills.cancel(user.role(), user.id(), id);
+    }
+
+    /** The cashier and above. The answer says how many tickets are still to be delivered. */
+    @PostMapping("/api/bills/{id}/close")
+    CloseResult close(@AuthenticationPrincipal AppPrincipal user, @PathVariable long id) {
+        int pending = bills.close(user.id(), id);
+        return new CloseResult(BillStatus.PAID, pending);
+    }
+
+    /** ADMIN only. */
+    @PutMapping("/api/bills/{id}/discount")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void discount(@AuthenticationPrincipal AppPrincipal user, @PathVariable long id,
+            @RequestBody DiscountInput input) {
+        bills.setDiscount(user.id(), id, input.discountCents());
+    }
+
+    /** ADMIN only. */
+    @PostMapping("/api/bills/{id}/reopen")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reopen(@AuthenticationPrincipal AppPrincipal user, @PathVariable long id) {
+        bills.reopen(user.id(), id);
     }
 
     @PostMapping("/api/tables/{tableId}/bill")

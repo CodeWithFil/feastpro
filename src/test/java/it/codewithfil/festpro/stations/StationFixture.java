@@ -11,16 +11,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** A festival with two tables and one product per department, for the tests of queues and deliveries. */
-abstract class StationFixture extends AdminApiTest {
+public abstract class StationFixture extends AdminApiTest {
 
     @Autowired
-    FestivalRepository festivals;
+    protected FestivalRepository festivals;
 
     @Autowired
-    JdbcTemplate jdbc;
+    protected JdbcTemplate jdbc;
 
     @Autowired
-    EntityManager entities;
+    protected EntityManager entities;
 
     protected long table1;
     protected long table2;
@@ -28,7 +28,7 @@ abstract class StationFixture extends AdminApiTest {
     protected long acqua;
 
     @BeforeEach
-    void setUpFestival() throws Exception {
+    protected void setUpFestival() throws Exception {
         festivals.deleteAll();
         festivals.flush();
         long festival = newFestival("Sagra");
@@ -64,5 +64,16 @@ abstract class StationFixture extends AdminApiTest {
     protected long lastTicket(String department) {
         return jdbc.queryForObject(
                 "SELECT MAX(id) FROM department_ticket WHERE department = ?", Long.class, department);
+    }
+
+    /** Sends an order with one line of the given quantity. */
+    protected void sendLine(long bill, long product, int qty) throws Exception {
+        call(POST, "/api/bills/" + bill + "/orders", waiter, "{\"clientUuid\":\"%s\",\"lines\":[{\"productId\":%d,\"qty\":%d}]}"
+                .formatted(UUID.randomUUID(), product, qty));
+    }
+
+    /** The newest order line of a product. */
+    protected long lineOf(long product) {
+        return jdbc.queryForObject("SELECT MAX(id) FROM order_line WHERE product_id = ?", Long.class, product);
     }
 }

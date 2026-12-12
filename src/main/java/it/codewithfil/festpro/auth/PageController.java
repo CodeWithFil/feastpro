@@ -45,6 +45,33 @@ class PageController {
         return "waiter/tables";
     }
 
+    @GetMapping("/cashier")
+    String cashierDashboard() {
+        return "cashier/dashboard";
+    }
+
+    @GetMapping("/cashier/bills/{id}")
+    String cashierBill(@AuthenticationPrincipal AppPrincipal user, @PathVariable long id, Model model) {
+        model.addAttribute("billId", id);
+        model.addAttribute("isAdmin", user.role() == Role.ADMIN);
+        return "cashier/bill";
+    }
+
+    @GetMapping("/cashier/counter")
+    String cashierCounter() {
+        return "cashier/counter";
+    }
+
+    @GetMapping("/cashier/archive")
+    String cashierArchive() {
+        return "cashier/archive";
+    }
+
+    @GetMapping("/cashier/availability")
+    String cashierAvailability() {
+        return "cashier/availability";
+    }
+
     @GetMapping("/waiter/pending")
     String waiterPending() {
         return "waiter/pending";
@@ -92,6 +119,7 @@ class PageController {
         model.addAttribute("username", user.username());
         model.addAttribute("isAdmin", user.role() == Role.ADMIN);
         model.addAttribute("isWaiter", user.role() != Role.STATION);
+        model.addAttribute("isCashier", user.role() == Role.CASHIER || user.role() == Role.ADMIN);
         model.addAttribute("stations", switch (user.role()) {
             case STATION -> List.of(link(user.department()));
             case ADMIN -> List.of(link(Department.KITCHEN), link(Department.BAR));

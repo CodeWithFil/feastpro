@@ -97,6 +97,10 @@ public class Product {
         return department;
     }
 
+    void setAvailable(boolean available) {
+        this.available = available;
+    }
+
     public boolean isAvailable() {
         return available;
     }
