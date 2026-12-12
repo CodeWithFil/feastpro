@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: vendita al banco</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
+    <h1>Vendita al banco</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="draft-state" class="notice" hidden></p>
+    <div id="menu"></div>
+    <div class="sendbar" id="sendbar" hidden>
+        <button type="button" id="discard" class="secondary">Scarta</button>
+        <button type="button" id="send">Registra la vendita</button>
+    </div>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/cashier-counter.js}"></script>
+</body>
+</html>

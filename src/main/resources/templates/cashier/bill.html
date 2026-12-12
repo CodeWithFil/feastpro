@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: conto</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="wide" th:attr="data-bill-id=${billId},data-admin=${isAdmin}" data-admin="false">
+    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
+    <h1 id="title">Conto</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: il conto potrebbe non essere aggiornato.</p>
+    <p id="gone" class="notice error" hidden>Questo conto non c'è.</p>
+
+    <div id="content" hidden>
+        <section class="card">
+            <p id="state"></p>
+            <p>Coperti: <strong id="covers"></strong> <span id="cover-price"></span></p>
+            <p>Sconto: <strong id="discount"></strong></p>
+            <p class="total">Totale: <strong id="total"></strong></p>
+            <p id="pending" class="notice" hidden></p>
+            <div class="row-actions" id="actions"></div>
+        </section>
+
+        <section id="admin-box" class="card" hidden>
+            <h2>Sconto</h2>
+            <label for="discount-input">Importo in euro</label>
+            <input id="discount-input" inputmode="decimal" autocomplete="off">
+            <button type="button" id="discount-apply" class="secondary">Applica lo sconto</button>
+        </section>
+
+        <h2>Righe</h2>
+        <div id="orders"></div>
+    </div>
+
+    <dialog id="void-dialog">
+        <form method="dialog">
+            <p id="void-title"></p>
+            <label for="void-qty">Quantità da stornare</label>
+            <input id="void-qty" type="number" min="1" inputmode="numeric">
+            <label for="void-reason">Motivo</label>
+            <input id="void-reason" maxlength="200" autocomplete="off">
+            <button type="button" id="void-confirm">Storna</button>
+            <button type="button" id="void-cancel" class="secondary">Annulla</button>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/stream.js}"></script>
+<script th:src="@{/js/cashier-bill.js}"></script>
+</body>
+</html>

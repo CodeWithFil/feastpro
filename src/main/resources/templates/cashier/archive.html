@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: archivio</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
+    <h1>Archivio</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <label for="day">Giornata (vuoto: oggi)</label>
+    <input id="day" type="date">
+    <p class="note">La giornata finisce alle 04:00.</p>
+    <div id="list"></div>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/cashier-archive.js}"></script>
+</body>
+</html>

@@ -21,7 +21,13 @@ function cardOf(ticket) {
     const lines = el('ul');
     for (const line of ticket.lines) {
         const item = el('li');
-        item.append(el('span', line.qty + ' × ' + line.name, 'item'));
+        const left = line.qty - line.voidedQty;
+        if (left > 0) {
+            item.append(el('span', left + ' × ' + line.name, 'item'));
+        }
+        if (line.voidedQty > 0) {
+            item.append(el('s', line.voidedQty + ' × ' + line.name + ' (stornato)', 'voided'));
+        }
         if (line.note) {
             item.append(el('span', line.note, 'note'));
         }

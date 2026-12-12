@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: cassa</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="wide">
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Cassa</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: l'elenco potrebbe non essere aggiornato.</p>
+    <p class="row-links">
+        <a th:href="@{/cashier/counter}">Vendita al banco</a>
+        <a th:href="@{/cashier/archive}">Archivio</a>
+        <a th:href="@{/cashier/availability}">Prodotti esauriti</a>
+    </p>
+    <div id="bills" class="cashier-grid"></div>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/stream.js}"></script>
+<script th:src="@{/js/cashier-dashboard.js}"></script>
+</body>
+</html>

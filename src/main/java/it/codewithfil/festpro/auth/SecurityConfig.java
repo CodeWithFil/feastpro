@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/me/password", "/change-password").hasAnyRole("CASHIER", "STATION")
                         .requestMatchers("/api/me", "/api/stream").authenticated()
                         .requestMatchers("/api/stations/**", "/station/**").hasAnyRole("STATION", "ADMIN")
+                        .requestMatchers("/cashier/**").hasRole("CASHIER")
                         .requestMatchers("/api/tickets/*/deliver", "/api/tickets/*/undo")
                         .hasAnyRole("STATION", "WAITER")
                         .requestMatchers("/api/order-lines/*/void", "/api/bills/*/close", "/api/cashier/**",
