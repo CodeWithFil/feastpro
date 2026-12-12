@@ -11,6 +11,7 @@
     <h1>Ciao, <span th:text="${username}">nome</span></h1>
     <p>Sei entrato come <strong th:text="${roleName}">ruolo</strong>.</p>
     <p>Tavoli, ordini e conti arriveranno con le prossime versioni.</p>
+    <p th:if="${isWaiter}"><a href="/waiter" th:href="@{/waiter}">Tavoli e ordini</a></p>
     <ul th:if="${isAdmin}">
         <li><a href="/admin/festival" th:href="@{/admin/festival}">Festival</a></li>
         <li><a href="/admin/tables" th:href="@{/admin/tables}">Zone e tavoli</a></li>

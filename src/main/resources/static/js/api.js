@@ -15,7 +15,7 @@ async function apiFetch(path, options = {}) {
             body: options.body === undefined ? undefined : JSON.stringify(options.body)
         });
     } catch (error) {
-        throw new Error('Il server non risponde. Controlla la rete e riprova.');
+        throw Object.assign(new Error('Il server non risponde. Controlla la rete e riprova.'), { network: true });
     }
 
     if (response.status === 401) {
@@ -24,7 +24,7 @@ async function apiFetch(path, options = {}) {
     }
     if (!response.ok) {
         const problem = await response.json().catch(() => ({}));
-        throw new Error(problem.detail || 'Operazione non riuscita.');
+        throw Object.assign(new Error(problem.detail || 'Operazione non riuscita.'), { status: response.status });
     }
     return response.status === 204 ? null : response.json();
 }

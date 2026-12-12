@@ -15,6 +15,7 @@
     <a href="#preparazione">Preparazione</a>
     <a href="#accesso">Accesso e utenti</a>
     <a href="#festival">Preparare un festival</a>
+    <a href="#telefono">Il telefono del cameriere</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
@@ -25,9 +26,9 @@
   <section id="stato">
     <h2>A che punto è</h2>
     <p class="note">FestPro non si può ancora usare in un festival. Oggi ci sono l'accesso e la
-      preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. Ordini e
-      conti arrivano con le prossime tappe, e chi non è admin dopo il login vede solo una
-      pagina di benvenuto.</p>
+      preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. I camerieri
+      aprono i tavoli e mandano gli ordini dal telefono. Cucina, bar e cassa arrivano con le
+      prossime tappe: per ora gli ordini si vedono solo nel conto del tavolo.</p>
     <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
       impostazioni da cambiare.</p>
     <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
@@ -150,6 +151,46 @@
       zone, tavoli, categorie, prodotti e allergeni. I prodotti ripartono disponibili. Nome, date,
       coperto, intestazione e formato del conto li scrivi di nuovo. La copia è indipendente:
       cambiare un prezzo nel nuovo festival non tocca il vecchio.</p>
+  </section>
+
+  <section id="telefono">
+    <h2>Il telefono del cameriere</h2>
+    <p>Serve un festival attivo con tavoli e menù (vedi sopra). Il cameriere entra con nome e PIN
+      e tocca <em>Tavoli e ordini</em>.</p>
+
+    <h3>La mappa dei tavoli</h3>
+    <p>I tavoli sono divisi per zona. Ognuno dice se è libero, occupato o in conto: lo stato è
+      scritto, non solo colorato. La mappa si aggiorna da sola ogni 5 secondi, oppure con
+      <em>Aggiorna</em>. Se il server non risponde compare un avviso rosso: l'elenco potrebbe
+      essere vecchio.</p>
+
+    <h3>Aprire un tavolo e ordinare</h3>
+    <ol>
+      <li>Tocca un tavolo libero e scegli quanti sono (da 1 ai posti del tavolo).</li>
+      <li>Nella pagina del tavolo aggiungi i piatti con <em>+</em> e <em>−</em>; per ogni riga puoi
+        scrivere una nota. I prodotti esauriti si vedono ma non si possono ordinare.</li>
+      <li>Premi <em>Invia l'ordine</em> e conferma. Il server divide l'ordine in una scheda per
+        la cucina e una per il bar, e lo aggiunge al conto.</li>
+    </ol>
+    <p>Un ordine inviato non si modifica. Gli altri ordini dello stesso tavolo si aggiungono quando
+      serve, finché il conto non è chiuso. Il totale lo calcola sempre il server.</p>
+
+    <h3>Se la rete cade</h3>
+    <p>La bozza resta salvata sul telefono, anche se ricarichi la pagina. Finché il server non
+      conferma, l'ordine è segnato <strong>NON inviato</strong>. Premi <em>Riprova</em>: il server
+      riconosce lo stesso invio e non crea un doppione. Mentre l'esito è incerto la bozza non si
+      modifica. Se vuoi cambiarla, controlla prima l'elenco degli ordini inviati e poi
+      <em>Scarta</em>. Senza rete la pagina non si può ricaricare.</p>
+
+    <h3>Il conto e gli altri comandi</h3>
+    <ul>
+      <li><em>Chiedi il conto alla cassa</em>: la cassa lo vedrà. Se il tavolo ordina ancora,
+        il conto torna aperto.</li>
+      <li><em>Un coperto in più</em>: i coperti si possono solo aumentare. Ridurli spetta alla cassa.</li>
+      <li><em>Sposta</em>: porta il conto su un tavolo libero.</li>
+      <li><em>Annulla il tavolo</em>: solo se non ci sono ordini. Con degli ordini serve lo storno
+        della cassa, che arriva con una prossima tappa.</li>
+    </ul>
   </section>
 
   <section id="avvio">

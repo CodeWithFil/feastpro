@@ -116,7 +116,8 @@ class LoginTest {
     void adminIncludesWaiter() throws Exception {
         var session = login("capo", "password-capo");
 
-        mvc.perform(get("/api/tables").session(session)).andExpect(status().isNotFound());
+        // Authorized: the request reaches the service, which answers 409 because no festival is active.
+        mvc.perform(get("/api/tables").session(session)).andExpect(status().isConflict());
     }
 
     @Test

@@ -36,7 +36,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/me/password", "/change-password").hasAnyRole("CASHIER", "STATION")
                         .requestMatchers("/api/me").authenticated()
                         // Anything else under /api is for waiters and above, unless opened explicitly.
-                        .requestMatchers("/api/**").hasRole("WAITER")
+                        .requestMatchers("/api/**", "/waiter/**").hasRole("WAITER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

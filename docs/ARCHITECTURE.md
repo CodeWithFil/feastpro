@@ -42,9 +42,9 @@ Per le postazioni fisse è preferibile il cavo Ethernet.
 | category | festival_id, name, sort_order; unico (festival_id, name) |
 | product | category_id, name, price_cents, department, available, sort_order; unico (category_id, name) |
 | product_allergen | product_id, allergen (uno dei 14 dell'elenco fisso); si cancella con il prodotto |
-| bill | table_id (null = banco), counter_number (solo banco), covers, status, discount_cents, cover_cents_snapshot, opened_by, opened_at, closed_by, closed_at, version |
+| bill | festival_id, table_id (null = banco), counter_number (solo banco), covers, status, discount_cents, cover_cents_snapshot, opened_by, opened_at, closed_by, closed_at, version, open_slot |
 | customer_order | bill_id, client_uuid (unique), waiter_id, created_at |
-| department_ticket | order_id, department, status (PENDING, DELIVERED), delivered_at, delivered_by, version |
+| department_ticket | order_id, department, status (PENDING, DELIVERED), created_at, delivered_at, delivered_by, version |
 | order_line | ticket_id, product_id, name_snapshot, price_cents_snapshot, qty, note |
 | line_void | order_line_id, qty, reason, voided_by, voided_at |
 | audit_log | user_id, action, details, created_at |
@@ -105,7 +105,25 @@ CASHIER e ADMIN includono i permessi di WAITER; STATION no.
 
 Errori in formato ProblemDetail. Conflitti di concorrenza: 409 con messaggio chiaro.
 
+Telefono (milestone 3), tutte per WAITER e ruoli superiori:
+
+| Percorso | Funzione |
+|---|---|
+| GET /api/tables | tavoli del festival attivo con stato FREE, OPEN, BILL_REQUESTED |
+| GET /api/menu | menù del festival attivo, con disponibilità e allergeni |
+| POST /api/tables/{id}/bill | apre il conto (409 se il tavolo è già aperto) |
+| GET /api/bills/{id} | conto con ordini, schede e totale (404 al cameriere se chiuso) |
+| PUT /api/bills/{id}/covers | coperti (il cameriere solo in aumento) |
+| POST /api/bills/{id}/orders | ordine idempotente: 201 nuovo, 200 ripetuto |
+| POST /api/bills/{id}/request, /move, /cancel | richiesta del conto, spostamento, annullamento |
+
+`open_slot` vale l'id del tavolo finché il conto non è chiuso e NULL dopo, con indice unico: due
+conti aperti sullo stesso tavolo non esistono. Le scritture su un conto bloccano la sua riga,
+così due invii dello stesso `client_uuid` si mettono in fila e il secondo trova il primo.
+
 ## Tempo reale
+Provvisorio fino alla milestone 4: la mappa dei tavoli sul telefono rilegge i dati ogni 5 secondi.
+
 Server-Sent Events: il server notifica "è cambiato X", il client rilegge i dati.
 Alla riconnessione rilegge tutto.
 

@@ -1,0 +1,117 @@
+package it.codewithfil.festpro.orders;
+
+import it.codewithfil.festpro.auth.Role;
+import it.codewithfil.festpro.festival.ConfigConflictException;
+import it.codewithfil.festpro.festival.ConfigNotFoundException;
+import it.codewithfil.festpro.festival.FestivalService;
+import it.codewithfil.festpro.festival.InvalidConfigException;
+import it.codewithfil.festpro.tables.DiningTableRepository;
+import java.time.Clock;
+import java.time.Instant;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
+public class BillService {
+
+    private final BillRepository bills;
+    private final DiningTableRepository tables;
+    private final FestivalService festivals;
+    private final Clock clock;
+    private final CustomerOrderRepository orderRepository;
+    private final OrderService orderService;
+
+    BillService(BillRepository bills, DiningTableRepository tables, FestivalService festivals, Clock clock,
+            CustomerOrderRepository orderRepository, OrderService orderService) {
+        this.orderRepository = orderRepository;
+        this.orderService = orderService;
+        this.bills = bills;
+        this.tables = tables;
+        this.festivals = festivals;
+        this.clock = clock;
+    }
+
+    /** Opens a bill on a free table of the active festival. */
+    public Bill open(long waiterId, long tableId, int covers) {
+        var festival = festivals.activeFestival();
+        // The table row is locked, so two waiters opening the same table take turns.
+        var table = tables.lockById(tableId).filter(t -> t.getFestivalId() == festival.getId())
+                .orElseThrow(() -> new ConfigNotFoundException("Tavolo non trovato."));
+        if (covers < 1 || covers > table.getSeats()) {
+            throw new InvalidConfigException("I coperti vanno da 1 a " + table.getSeats() + ".");
+        }
+        if (bills.existsByTableIdAndStatusIn(tableId, BillStatus.NOT_CLOSED)) {
+            throw new ConfigConflictException("Il tavolo è già aperto.");
+        }
+        return bills.saveAndFlush(new Bill(festival.getId(), tableId, covers, festival.getCoverCents(), waiterId,
+                Instant.now(clock)));
+    }
+
+    /** A bill as a client sees it. Waiters only see bills that are not closed. */
+    @Transactional(readOnly = true)
+    public BillView view(long billId, boolean seesClosed) {
+        var bill = bills.findById(billId).filter(b -> seesClosed || b.getStatus().isNotClosed())
+                .orElseThrow(() -> new ConfigNotFoundException("Conto non trovato."));
+        var number = bill.getTableId() == null ? null
+                : tables.findById(bill.getTableId()).map(t -> t.getNumber()).orElse(null);
+        var orders = orderService.viewsOf(billId);
+        int linesTotal = orders.stream().flatMap(o -> o.tickets().stream()).flatMap(t -> t.lines().stream())
+                .mapToInt(l -> l.priceCents() * l.qty()).sum();
+        int total = linesTotal + bill.getCovers() * bill.getCoverCentsSnapshot() - bill.getDiscountCents();
+        return new BillView(bill.getId(), bill.getTableId(), number, bill.getStatus(), bill.getCovers(),
+                bill.getCoverCentsSnapshot(), bill.getDiscountCents(), total, orders);
+    }
+
+    /** Waiters can only raise the covers; the cashier can also lower them. */
+    public Bill changeCovers(Role role, long billId, int covers) {
+        var bill = lockNotClosed(billId);
+        int seats = bill.getTableId() == null ? 99
+                : tables.findById(bill.getTableId()).map(t -> t.getSeats()).orElse(99);
+        if (covers < 1 || covers > seats) {
+            throw new InvalidConfigException("I coperti vanno da 1 a " + seats + ".");
+        }
+        if (covers < bill.getCovers() && role == Role.WAITER) {
+            throw new ConfigConflictException("Solo la cassa può ridurre i coperti.");
+        }
+        bill.setCovers(covers);
+        return bills.saveAndFlush(bill);
+    }
+
+    /** The waiter tells the cashier that the table asks for the bill. Repeating it changes nothing. */
+    public void requestBill(long billId) {
+        var bill = lockNotClosed(billId);
+        bill.setStatus(BillStatus.BILL_REQUESTED);
+        bills.saveAndFlush(bill);
+    }
+
+    /** Moves a bill to a free table of the same festival. */
+    public void move(long billId, long tableId) {
+        var bill = lockNotClosed(billId);
+        var target = tables.lockById(tableId).filter(t -> t.getFestivalId() == bill.getFestivalId())
+                .orElseThrow(() -> new ConfigNotFoundException("Tavolo non trovato."));
+        if (bills.existsByTableIdAndStatusIn(target.getId(), BillStatus.NOT_CLOSED)) {
+            throw new ConfigConflictException("Il tavolo è già occupato.");
+        }
+        bill.moveTo(target.getId());
+        bills.saveAndFlush(bill);
+    }
+
+    /** Cancels a bill opened by mistake. */
+    public void cancel(long userId, long billId) {
+        var bill = lockNotClosed(billId);
+        if (orderRepository.existsByBillId(billId)) {
+            throw new ConfigConflictException("Il conto ha degli ordini: serve la cassa per stornarli.");
+        }
+        bill.close(BillStatus.CANCELLED, userId, Instant.now(clock));
+        bills.saveAndFlush(bill);
+    }
+
+    private Bill lockNotClosed(long billId) {
+        var bill = bills.lockById(billId).orElseThrow(() -> new ConfigNotFoundException("Conto non trovato."));
+        if (!bill.getStatus().isNotClosed()) {
+            throw new ConfigConflictException("Il conto è chiuso.");
+        }
+        return bill;
+    }
+}
