@@ -5,6 +5,10 @@ const formatSelect = document.getElementById('paperFormat');
 const copySelect = document.getElementById('copyFrom');
 let editing = null;
 
+function italianDate(iso) {
+    return iso.split('-').reverse().join('/');
+}
+
 function field(id) {
     return document.getElementById(id);
 }
@@ -66,7 +70,7 @@ function card(festival) {
     box.appendChild(el('h3', festival.name + (festival.active ? ' (attivo)' : '')));
     const paper = FORMAT_NAMES[festival.paperFormat]
         + (festival.paperFormat === 'CUSTOM' ? ' ' + festival.paperWidthMm + ' mm' : '');
-    box.appendChild(el('p', festival.startsOn + ' – ' + festival.endsOn + '. Coperto '
+    box.appendChild(el('p', italianDate(festival.startsOn) + ' – ' + italianDate(festival.endsOn) + '. Coperto '
         + centsToEuros(festival.coverCents) + ' €. Conto: ' + paper + '.'));
     const actions = el('div');
     actions.appendChild(button('Modifica', () => startEditing(festival), true));

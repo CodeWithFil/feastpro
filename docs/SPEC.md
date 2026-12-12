@@ -110,11 +110,19 @@ consegnate. Chiudendo un conto con consegne in sospeso, la cassa riceve un avvis
 - Su più pagine: numero del tavolo su ogni pagina, "pagina x di y", totale alla fine.
 
 ## Configurazione (ADMIN)
-- Festival (nome, date, intestazione del conto, importo del coperto).
-- Zone e tavoli: numero unico per festival, posti; creazione in blocco (es. da 1 a 60).
-- Categorie e prodotti: nome, prezzo, reparto (cucina, bar), ordine, disponibile sì/no,
-  allergeni.
-- Duplicazione di menù e tavoli da un festival precedente.
+- Festival (nome, date, intestazione del conto, importo del coperto). Il festival attivo è uno
+  solo: tavoli e menù si preparano su quello. Il primo festival creato è già attivo.
+- Zone e tavoli: numero unico per festival (da 1 a 9999), posti da 1 a 99; creazione in blocco
+  (es. da 1 a 60, al massimo 200 per volta, tutto o niente).
+- Categorie e prodotti: nome, prezzo (da 0 a 1000 euro), reparto (cucina, bar), ordine,
+  disponibile sì/no, allergeni. Gli allergeni sono l'elenco fisso dei 14 da dichiarare per
+  legge; non si aggiungono voci libere.
+- Cancellazione: una zona, una categoria o un prodotto si elimina solo finché non è usato. Lo
+  garantisce il database. Un prodotto già ordinato resta nei conti: si segna "non disponibile".
+  Un festival con tavoli o menù non si elimina, e nemmeno quello attivo.
+- Duplicazione di menù e tavoli da un festival precedente, alla creazione del nuovo festival:
+  zone, tavoli, categorie, prodotti e allergeni; i prodotti ripartono "disponibili". Nome, date,
+  coperto, intestazione e formato del conto non si copiano.
 - Formato carta del conto.
 - Utenti.
 
