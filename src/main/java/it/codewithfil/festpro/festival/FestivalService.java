@@ -2,6 +2,8 @@ package it.codewithfil.festpro.festival;
 
 import it.codewithfil.festpro.audit.AuditAction;
 import it.codewithfil.festpro.audit.AuditLog;
+import it.codewithfil.festpro.menu.MenuService;
+import it.codewithfil.festpro.tables.TableService;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -13,17 +15,29 @@ public class FestivalService {
 
     private final FestivalRepository festivals;
     private final AuditLog audit;
+    private final TableService tables;
+    private final MenuService menu;
 
-    FestivalService(FestivalRepository festivals, AuditLog audit) {
+    FestivalService(FestivalRepository festivals, AuditLog audit, TableService tables, MenuService menu) {
         this.festivals = festivals;
         this.audit = audit;
+        this.tables = tables;
+        this.menu = menu;
     }
 
     public Festival create(FestivalInput input) {
         validate(input);
         var festival = new Festival(input);
         festival.setActive(!festivals.existsByActiveTrue());
-        return festivals.saveAndFlush(festival);
+        if (input.copyFromFestivalId() != null) {
+            find(input.copyFromFestivalId());
+        }
+        var saved = festivals.saveAndFlush(festival);
+        if (input.copyFromFestivalId() != null) {
+            tables.copyAll(input.copyFromFestivalId(), saved.getId());
+            menu.copyAll(input.copyFromFestivalId(), saved.getId());
+        }
+        return saved;
     }
 
     public Festival update(long id, FestivalInput input) {

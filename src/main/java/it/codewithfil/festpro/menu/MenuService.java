@@ -129,6 +129,19 @@ public class MenuService {
         products.saveAllAndFlush(List.of(product, neighbour));
     }
 
+    /** Copies categories, products and allergens of one festival into another one that has none. */
+    public void copyAll(long fromFestivalId, long toFestivalId) {
+        for (var category : categories.findByFestivalIdOrderBySortOrderAscIdAsc(fromFestivalId)) {
+            var copy = categories.save(new Category(toFestivalId, category.getName(), category.getSortOrder()));
+            for (var product : products.findByCategoryIdOrderBySortOrderAscIdAsc(category.getId())) {
+                var input = new ProductInput(product.getName(), BigDecimal.valueOf(product.getPriceCents()),
+                        product.getDepartment(), true, product.getAllergens());
+                products.save(new Product(copy.getId(), input, product.getPriceCents(), product.getSortOrder()));
+            }
+        }
+        products.flush();
+    }
+
     // ---- checks
 
     private void requireFestival(long festivalId) {

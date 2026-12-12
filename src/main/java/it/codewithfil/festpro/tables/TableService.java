@@ -120,6 +120,19 @@ public class TableService {
         tables.flush();
     }
 
+    /** Copies zones and tables of one festival into another one that has none. */
+    public void copyAll(long fromFestivalId, long toFestivalId) {
+        var newAreaIds = new java.util.HashMap<Long, Long>();
+        for (var area : areas.findByFestivalIdOrderByNameAsc(fromFestivalId)) {
+            newAreaIds.put(area.getId(), areas.save(new Area(toFestivalId, area.getName())).getId());
+        }
+        for (var table : tables.findByFestivalIdOrderByNumberAsc(fromFestivalId)) {
+            tables.save(new DiningTable(toFestivalId, newAreaIds.get(table.getAreaId()), table.getNumber(),
+                    table.getSeats()));
+        }
+        tables.flush();
+    }
+
     // ---- checks
 
     private void requireFestival(long festivalId) {
