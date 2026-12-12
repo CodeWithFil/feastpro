@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.Clock;
-import java.time.Duration;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,8 +17,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * Not a bean on purpose: it belongs to the security chain only.
  */
 class SessionGuardFilter extends OncePerRequestFilter {
-
-    private static final Duration SHIFT = Duration.ofHours(12);
 
     private final UserRepository users;
     private final Clock clock;
@@ -59,11 +56,8 @@ class SessionGuardFilter extends OncePerRequestFilter {
     }
 
     private Optional<User> currentUser(AppPrincipal principal) {
-        if (!clock.instant().isBefore(principal.loginAt().plus(SHIFT))) {
-            return Optional.empty();
-        }
-        return users.findById(principal.id())
-                .filter(user -> user.isActive() && user.getSecretHash().equals(principal.secretStamp()));
+        var now = clock.instant();
+        return users.findById(principal.id()).filter(user -> SessionRules.isValid(principal, user, now));
     }
 
     private static boolean allowedBeforePasswordChange(HttpServletRequest request) {

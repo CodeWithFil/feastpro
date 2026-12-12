@@ -6,9 +6,11 @@ import it.codewithfil.festpro.festival.ConfigNotFoundException;
 import it.codewithfil.festpro.festival.FestivalService;
 import it.codewithfil.festpro.festival.InvalidConfigException;
 import it.codewithfil.festpro.tables.DiningTableRepository;
+import it.codewithfil.festpro.realtime.ChangeEvent;
 import java.time.Clock;
 import java.time.Instant;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -21,9 +23,11 @@ public class BillService {
     private final Clock clock;
     private final CustomerOrderRepository orderRepository;
     private final OrderService orderService;
+    private final ApplicationEventPublisher events;
 
     BillService(BillRepository bills, DiningTableRepository tables, FestivalService festivals, Clock clock,
-            CustomerOrderRepository orderRepository, OrderService orderService) {
+            CustomerOrderRepository orderRepository, OrderService orderService, ApplicationEventPublisher events) {
+        this.events = events;
         this.orderRepository = orderRepository;
         this.orderService = orderService;
         this.bills = bills;
@@ -44,8 +48,10 @@ public class BillService {
         if (bills.existsByTableIdAndStatusIn(tableId, BillStatus.NOT_CLOSED)) {
             throw new ConfigConflictException("Il tavolo è già aperto.");
         }
-        return bills.saveAndFlush(new Bill(festival.getId(), tableId, covers, festival.getCoverCents(), waiterId,
+        var bill = bills.saveAndFlush(new Bill(festival.getId(), tableId, covers, festival.getCoverCents(), waiterId,
                 Instant.now(clock)));
+        tablesChanged();
+        return bill;
     }
 
     /** A bill as a client sees it. Waiters only see bills that are not closed. */
@@ -75,7 +81,9 @@ public class BillService {
             throw new ConfigConflictException("Solo la cassa può ridurre i coperti.");
         }
         bill.setCovers(covers);
-        return bills.saveAndFlush(bill);
+        var saved = bills.saveAndFlush(bill);
+        tablesChanged();
+        return saved;
     }
 
     /** The waiter tells the cashier that the table asks for the bill. Repeating it changes nothing. */
@@ -83,6 +91,7 @@ public class BillService {
         var bill = lockNotClosed(billId);
         bill.setStatus(BillStatus.BILL_REQUESTED);
         bills.saveAndFlush(bill);
+        tablesChanged();
     }
 
     /** Moves a bill to a free table of the same festival. */
@@ -95,6 +104,7 @@ public class BillService {
         }
         bill.moveTo(target.getId());
         bills.saveAndFlush(bill);
+        tablesChanged();
     }
 
     /** Cancels a bill opened by mistake. */
@@ -105,6 +115,11 @@ public class BillService {
         }
         bill.close(BillStatus.CANCELLED, userId, Instant.now(clock));
         bills.saveAndFlush(bill);
+        tablesChanged();
+    }
+
+    private void tablesChanged() {
+        events.publishEvent(new ChangeEvent(ChangeEvent.Kind.TABLES, null));
     }
 
     private Bill lockNotClosed(long billId) {

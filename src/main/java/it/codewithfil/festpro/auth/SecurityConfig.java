@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/css/**").permitAll()
                         .requestMatchers("/api/admin/**", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/me/password", "/change-password").hasAnyRole("CASHIER", "STATION")
-                        .requestMatchers("/api/me").authenticated()
+                        .requestMatchers("/api/me", "/api/stream").authenticated()
                         // Anything else under /api is for waiters and above, unless opened explicitly.
                         .requestMatchers("/api/**", "/waiter/**").hasRole("WAITER")
                         .anyRequest().authenticated())

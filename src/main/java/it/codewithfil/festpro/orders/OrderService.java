@@ -7,6 +7,7 @@ import it.codewithfil.festpro.menu.Category;
 import it.codewithfil.festpro.menu.CategoryRepository;
 import it.codewithfil.festpro.menu.Product;
 import it.codewithfil.festpro.menu.ProductRepository;
+import it.codewithfil.festpro.realtime.ChangeEvent;
 import it.codewithfil.festpro.stations.Department;
 import java.time.Clock;
 import java.time.Instant;
@@ -20,6 +21,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -41,9 +43,12 @@ public class OrderService {
     private final ProductRepository products;
     private final CategoryRepository categories;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     OrderService(BillRepository bills, CustomerOrderRepository orders, DepartmentTicketRepository tickets,
-            OrderLineRepository lines, ProductRepository products, CategoryRepository categories, Clock clock) {
+            OrderLineRepository lines, ProductRepository products, CategoryRepository categories, Clock clock,
+            ApplicationEventPublisher events) {
+        this.events = events;
         this.bills = bills;
         this.orders = orders;
         this.tickets = tickets;
@@ -105,6 +110,8 @@ public class OrderService {
             bills.save(bill);
         }
         orders.flush();
+        events.publishEvent(new ChangeEvent(ChangeEvent.Kind.TABLES, null));
+        byDepartment.keySet().forEach(d -> events.publishEvent(new ChangeEvent(ChangeEvent.Kind.TICKETS, d)));
         return new Result(order, true);
     }
 
