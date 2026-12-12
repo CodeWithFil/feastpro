@@ -67,6 +67,13 @@ public abstract class AdminApiTest {
         return call(method, url, admin, json);
     }
 
+    /** Creates a festival through the API and returns its id. */
+    protected long newFestival(String name) throws Exception {
+        return idOf(asAdmin(HttpMethod.POST, "/api/admin/festivals", """
+                {"name":"%s","startsOn":"2027-08-01","endsOn":"2027-08-05","coverCents":200,
+                 "billHeader":"","paperFormat":"ROLL_80"}""".formatted(name)));
+    }
+
     protected static long idOf(ResultActions result) throws Exception {
         return ((Number) JsonPath.read(result.andReturn().getResponse().getContentAsString(), "$.id")).longValue();
     }
