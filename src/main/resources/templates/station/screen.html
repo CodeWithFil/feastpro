@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="'FestPro: ' + ${departmentTitle}">FestPro: reparto</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="station" th:attr="data-department=${department}" data-department="KITCHEN">
+<header class="station-bar">
+    <h1 th:text="${departmentTitle}">Reparto</h1>
+    <p id="counts" role="status">Carico la coda…</p>
+    <div class="station-tools">
+        <button type="button" id="prev" class="secondary" aria-label="Pagina precedente">&larr;</button>
+        <button type="button" id="next" class="secondary" aria-label="Pagina successiva">&rarr;</button>
+        <label class="check"><input type="checkbox" id="rotate"> Cambia pagina da solo</label>
+        <button type="button" id="sound" class="secondary">Attiva il suono</button>
+        <button type="button" id="fullscreen" class="secondary">Schermo intero</button>
+        <a th:href="@{/}">Indietro</a>
+    </div>
+</header>
+<p id="message" class="notice" role="alert" hidden></p>
+<p id="offline" class="notice error station-offline" role="alert" hidden>Connessione persa: la coda a schermo potrebbe non essere aggiornata.</p>
+<main id="cards" class="station-cards"></main>
+<div id="undo-bar" class="station-undo" role="status" hidden>
+    <span>Consegnato.</span>
+    <button type="button" id="undo-button">Annulla</button>
+</div>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/stream.js}"></script>
+<script th:src="@{/js/station.js}"></script>
+</body>
+</html>

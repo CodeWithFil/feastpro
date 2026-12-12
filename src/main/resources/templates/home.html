@@ -12,6 +12,9 @@
     <p>Sei entrato come <strong th:text="${roleName}">ruolo</strong>.</p>
     <p>Tavoli, ordini e conti arriveranno con le prossime versioni.</p>
     <p th:if="${isWaiter}"><a href="/waiter" th:href="@{/waiter}">Tavoli e ordini</a></p>
+    <ul th:if="${!stations.isEmpty()}">
+        <li th:each="station : ${stations}"><a href="/station/kitchen" th:href="@{${station.path}}" th:text="'Schermata ' + ${station.title}">Schermata</a></li>
+    </ul>
     <ul th:if="${isAdmin}">
         <li><a href="/admin/festival" th:href="@{/admin/festival}">Festival</a></li>
         <li><a href="/admin/tables" th:href="@{/admin/tables}">Zone e tavoli</a></li>
