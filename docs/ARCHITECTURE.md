@@ -178,6 +178,19 @@ numeri non si ripetono. Totale = righe non stornate + coperti × coperto del con
   per ogni formato.
 - Una stampante fisica sarà una nuova implementazione, senza toccare ordini e conti.
 
+Conto in PDF (milestone 6), package `printing`:
+
+| Percorso | Funzione |
+|---|---|
+| GET /api/bills/{id}/pdf | PDF del conto, anche pagato o annullato; `inline`, `no-store` (CASHIER) |
+| GET /api/admin/festivals/{id}/paper-preview | conto di prova di 40 righe nel formato salvato (ADMIN) |
+
+`BillPdfService` costruisce un `BillDocument` dal conto e dal suo festival (solo letture, righe con
+quantità rimasta) e lo passa al `BillRenderer`. `PdfBillRenderer` usa un template XML Thymeleaf in
+`templates/printing/bill.html`, openhtmltopdf, e il font DejaVu Sans in `resources/fonts/`. Altezza
+variabile: il primo passaggio impagina su un foglio molto alto e misura il contenuto. Un errore diventa
+`PdfException` e una risposta 500 «Non riesco a generare il PDF».
+
 ## Esercizio
 - Avvio con uno script unico: MySQL in Docker, applicazione come jar.
 - Backup automatico del database ogni 15 minuti, con ripristino provato prima del festival.
