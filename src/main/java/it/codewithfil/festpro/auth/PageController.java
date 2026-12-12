@@ -19,6 +19,21 @@ class PageController {
         return "admin/users";
     }
 
+    @GetMapping("/admin/festival")
+    String adminFestival() {
+        return "admin/festival";
+    }
+
+    @GetMapping("/admin/tables")
+    String adminTables() {
+        return "admin/tables";
+    }
+
+    @GetMapping("/admin/menu")
+    String adminMenu() {
+        return "admin/menu";
+    }
+
     @GetMapping("/change-password")
     String changePassword() {
         return "change-password";
