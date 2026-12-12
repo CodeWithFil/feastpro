@@ -292,3 +292,157 @@ dialog {
         border-bottom: 0;
     }
 }
+
+/* Department screens */
+body.station {
+    max-width: none;
+    padding: 0.75rem;
+}
+
+.station-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.station-bar h1 {
+    margin: 0;
+}
+
+.station-bar p {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.station-tools button,
+.station-tools input {
+    width: auto;
+    margin-top: 0;
+}
+
+.station-card button {
+    margin-top: 0;
+}
+
+.station-undo button {
+    width: auto;
+    margin-top: 0;
+}
+
+.station-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.station-offline {
+    position: sticky;
+    top: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.station-cards,
+main.station-cards {
+    max-width: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 1), 1fr);
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.station-card {
+    display: flex;
+    flex-direction: column;
+    height: 300px;
+    overflow-y: auto;
+    padding: 0.75rem;
+    border: 3px solid var(--line);
+    border-radius: 0.5rem;
+}
+
+.station-card header {
+    display: flex;
+    flex-direction: column;
+}
+
+.station-card .where {
+    font-size: 1.75rem;
+}
+
+.station-card .wait,
+.station-card .waiter {
+    margin: 0;
+    color: var(--muted);
+}
+
+.station-card ul {
+    flex: 1;
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.25rem;
+}
+
+.station-card .note {
+    display: block;
+    font-size: 1rem;
+    font-style: italic;
+}
+
+.station-card .more {
+    margin: 0;
+    font-weight: 700;
+}
+
+.station-card.flash {
+    border-color: var(--focus);
+    animation: station-flash 0.8s ease-in-out 6;
+}
+
+@keyframes station-flash {
+    50% {
+        background: var(--soft-line);
+    }
+}
+
+.station-empty {
+    grid-column: 1 / -1;
+    font-size: 1.5rem;
+}
+
+.station-undo {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border: 3px solid var(--accent);
+    border-radius: 0.5rem;
+    background: var(--bg);
+}
+
+.check {
+    margin-top: 0;
+    font-weight: 400;
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+/* Waiter: tickets still to deliver */
+.pending-list {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.pending-list .station-card {
+    height: auto;
+}

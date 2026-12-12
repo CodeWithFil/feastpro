@@ -71,6 +71,13 @@ async function load() {
 
 document.getElementById('open-cancel').addEventListener('click', () => dialog.close());
 document.getElementById('refresh').addEventListener('click', () => run(load));
-// Until the server can push changes (a later version), the map asks again every few seconds.
-setInterval(() => { if (!dialog.open && !document.hidden) { load(); } }, 5000);
+// The server says when a bill changed; the map then reads again. A dropped connection shows the warning.
+openStream({
+    onState: connected => { if (connected) { stale.hidden = true; } else { stale.hidden = false; } },
+    onChange: event => {
+        if (!dialog.open && (event.reconnected || event.kind === 'TABLES')) {
+            run(load);
+        }
+    }
+});
 run(load);

@@ -77,4 +77,30 @@ public class DepartmentTicket {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public Instant getDeliveredAt() {
+        return deliveredAt;
+    }
+
+    /** Marks the ticket as handed over. Returns false when it already was. */
+    public boolean deliver(long userId, Instant now) {
+        if (status == TicketStatus.DELIVERED) {
+            return false;
+        }
+        status = TicketStatus.DELIVERED;
+        deliveredAt = now;
+        deliveredBy = userId;
+        return true;
+    }
+
+    /** Puts the ticket back in the queue. Returns false when it was not delivered. */
+    public boolean undoDelivery() {
+        if (status == TicketStatus.PENDING) {
+            return false;
+        }
+        status = TicketStatus.PENDING;
+        deliveredAt = null;
+        deliveredBy = null;
+        return true;
+    }
 }

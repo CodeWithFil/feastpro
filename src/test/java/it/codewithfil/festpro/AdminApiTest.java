@@ -38,6 +38,7 @@ public abstract class AdminApiTest {
     protected MockHttpSession cashier;
     protected MockHttpSession waiter;
     protected MockHttpSession station;
+    protected MockHttpSession barStation;
 
     @BeforeEach
     void signIn() throws Exception {
@@ -49,6 +50,8 @@ public abstract class AdminApiTest {
         users.create("cucina.prova", "password-cucina", Role.STATION, Department.KITCHEN);
         waiter = login("cameriere.prova", "482913");
         station = login("cucina.prova", "password-cucina");
+        users.create("bar.prova", "password-bar", Role.STATION, Department.BAR);
+        barStation = login("bar.prova", "password-bar");
     }
 
     private MockHttpSession login(String username, String secret) throws Exception {

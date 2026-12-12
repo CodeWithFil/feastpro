@@ -16,6 +16,7 @@
     <a href="#accesso">Accesso e utenti</a>
     <a href="#festival">Preparare un festival</a>
     <a href="#telefono">Il telefono del cameriere</a>
+    <a href="#reparti">Cucina e bar</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
@@ -27,8 +28,9 @@
     <h2>A che punto è</h2>
     <p class="note">FestPro non si può ancora usare in un festival. Oggi ci sono l'accesso e la
       preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. I camerieri
-      aprono i tavoli e mandano gli ordini dal telefono. Cucina, bar e cassa arrivano con le
-      prossime tappe: per ora gli ordini si vedono solo nel conto del tavolo.</p>
+      aprono i tavoli e mandano gli ordini dal telefono, e cucina e bar li vedono subito sulla
+      propria schermata. La cassa arriva con una prossima tappa: per ora gli ordini si vedono
+      solo nel conto del tavolo.</p>
     <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
       impostazioni da cambiare.</p>
     <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
@@ -160,8 +162,8 @@
 
     <h3>La mappa dei tavoli</h3>
     <p>I tavoli sono divisi per zona. Ognuno dice se è libero, occupato o in conto: lo stato è
-      scritto, non solo colorato. La mappa si aggiorna da sola ogni 5 secondi, oppure con
-      <em>Aggiorna</em>. Se il server non risponde compare un avviso rosso: l'elenco potrebbe
+      scritto, non solo colorato. La mappa si aggiorna da sola, appena qualcuno apre un tavolo o cambia
+      un conto. Con <em>Aggiorna</em> la rileggi a mano. Se il server non risponde compare un avviso rosso: l'elenco potrebbe
       essere vecchio.</p>
 
     <h3>Aprire un tavolo e ordinare</h3>
@@ -191,6 +193,37 @@
       <li><em>Annulla il tavolo</em>: solo se non ci sono ordini. Con degli ordini serve lo storno
         della cassa, che arriva con una prossima tappa.</li>
     </ul>
+  </section>
+
+  <section id="reparti">
+    <h2>Cucina e bar</h2>
+    <p>Ogni reparto ha un utente di tipo postazione, creato dall'admin e legato al reparto. La
+      postazione entra con il suo nome e la sua password e apre <em>Schermata Cucina</em> o
+      <em>Schermata Bar</em> dalla pagina iniziale. Vede solo le schede del proprio reparto.</p>
+
+    <h3>La schermata</h3>
+    <p>Ogni scheda ha il tavolo, l'ora di invio, i minuti di attesa, il cameriere e le righe con
+      quantità e note. Le più vecchie stanno in cima: l'ordine è quello di arrivo al server, e un
+      ordine aggiunto dopo va in fondo. Le schede nuove lampeggiano per qualche secondo.</p>
+    <p>Quante schede stanno in una pagina dipende dallo schermo. In alto leggi «pagina x di y» e
+      quanti ordini aspettano; le frecce cambiano pagina, e <em>Cambia pagina da solo</em> le fa
+      scorrere ogni 10 secondi. Un ordine lungo continua sulla scheda dopo.</p>
+
+    <h3>Consegnare</h3>
+    <p>Premi <em>Consegnato</em> quando l'ordine è uscito: la scheda sparisce dalla coda, ma resta
+      nel conto del tavolo. Se hai premuto per sbaglio, <em>Annulla</em> resta sullo schermo per
+      10 secondi e la scheda torna al suo posto. Anche il cameriere può consegnare, dalla pagina
+      <em>Da consegnare</em> del telefono, che elenca tutte le schede non ancora consegnate, anche
+      quelle di conti già pagati.</p>
+
+    <h3>Suono, schermo intero e rete</h3>
+    <p>Il browser permette il suono solo dopo un tocco: premi <em>Attiva il suono</em> una volta
+      per ogni schermata. Il suono si genera nel browser e suona solo per le schede nuove.
+      <em>Schermo intero</em> usa tutto il monitor.</p>
+    <p>Se la connessione cade compare una striscia rossa: la coda potrebbe non essere aggiornata.
+      La pagina riprova da sola e, appena torna la rete, rilegge tutto. Se la sessione è finita,
+      ti riporta all'accesso. La sessione dura 12 ore: a ogni turno la schermata va riaperta e
+      si rientra con la password.</p>
   </section>
 
   <section id="avvio">
