@@ -1,5 +1,6 @@
 package it.codewithfil.festpro.auth;
 
+import it.codewithfil.festpro.stations.Department;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

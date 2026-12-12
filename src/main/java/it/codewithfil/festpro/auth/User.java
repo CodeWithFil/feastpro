@@ -1,5 +1,6 @@
 package it.codewithfil.festpro.auth;
 
+import it.codewithfil.festpro.stations.Department;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

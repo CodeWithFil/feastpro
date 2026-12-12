@@ -1,5 +1,6 @@
 package it.codewithfil.festpro.auth;
 
+import it.codewithfil.festpro.stations.Department;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;

@@ -23,7 +23,7 @@ class DatabaseMigrationTest {
     @Test
     void appliesAllMigrations() {
         assertThat(flyway.info().current()).isNotNull();
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(flyway.info().pending()).isEmpty();
     }
 
     @Test

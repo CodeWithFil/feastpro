@@ -2,6 +2,7 @@ package it.codewithfil.festpro.auth;
 
 import it.codewithfil.festpro.audit.AuditAction;
 import it.codewithfil.festpro.audit.AuditLog;
+import it.codewithfil.festpro.stations.Department;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
