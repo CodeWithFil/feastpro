@@ -18,6 +18,10 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
     List<Bill> findByFestivalIdAndStatusInAndClosedAtGreaterThanEqualAndClosedAtLessThanOrderByClosedAtDescIdDesc(
             long festivalId, Collection<BillStatus> statuses, java.time.Instant from, java.time.Instant to);
 
+    @Query("select coalesce(max(b.counterNumber), 0) from Bill b where b.festivalId = :festival"
+            + " and b.businessDay = :day")
+    int lastCounterNumber(@Param("festival") long festivalId, @Param("day") java.time.LocalDate day);
+
     /** Takes a write lock on the row, so changes to one bill run one after the other. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Bill b where b.id = :id")
