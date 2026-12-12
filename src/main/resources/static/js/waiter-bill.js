@@ -162,7 +162,12 @@ async function loadBill() {
     return true;
 }
 
+let sending = false;
+
 async function send() {
+    if (sending || draftCount() === 0) {
+        return;
+    }
     const lines = Object.entries(draft.lines).map(([productId, line]) => ({
         productId: Number(productId), qty: line.qty, note: line.note.trim() || null
     }));
@@ -171,6 +176,7 @@ async function send() {
     }
     draft.uncertain = true;
     saveDraft();
+    sending = true;
     try {
         await apiFetch('/api/bills/' + billId + '/orders', { method: 'POST', body: { clientUuid: draft.uuid, lines } });
     } catch (error) {
@@ -181,6 +187,8 @@ async function send() {
         }
         renderMenu();
         throw error;
+    } finally {
+        sending = false;
     }
     draft = { uuid: newUuid(), lines: {}, uncertain: false };
     saveDraft();

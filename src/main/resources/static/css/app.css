@@ -29,6 +29,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     font: 1.125rem/1.5 system-ui, sans-serif;
@@ -170,6 +174,7 @@ button.table {
     justify-content: center;
     margin: 0;
     min-height: 5rem;
+    padding: 0.25rem;
     font-size: 1rem;
     color: var(--fg);
     background: var(--bg);
@@ -177,7 +182,8 @@ button.table {
 }
 
 button.table .table-number {
-    font-size: 1.25rem;
+    font-size: 1.1rem;
+    white-space: nowrap;
     font-weight: 700;
 }
 
@@ -191,10 +197,16 @@ button.table-bill_requested {
     border: 4px double var(--focus);
 }
 
-.tables-grid,
-.covers {
+
+.tables-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.5rem;
+}
+
+.covers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
     gap: 0.5rem;
 }
 

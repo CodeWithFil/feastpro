@@ -41,6 +41,15 @@ con telefoni per i camerieri e un computer alla cassa, anche senza internet.
 10. **Da consegnare**: elenco delle schede non ancora consegnate, comprese quelle di conti già
     pagati, con il pulsante "consegnato".
 
+Regole di v1 per il telefono:
+- I coperti vanno da 1 al numero di posti del tavolo.
+- Un ordine ha da 1 a 100 righe, con quantità da 1 a 99 e una nota fino a 200 caratteri. Se un
+  prodotto è esaurito, l'ordine non parte: nessuna riga viene salvata.
+- Un conto con ordini non si annulla dal telefono: serve lo storno della cassa.
+- Dopo un invio senza risposta la bozza resta "non inviata" e non si può modificare: "Riprova"
+  rimanda lo stesso invio, che il server riconosce. Per cambiarla bisogna scartarla.
+- Nome e prezzo di ogni riga si fissano all'invio; il totale lo calcola il server.
+
 Usabilità: una mano, schermo da 360 px in su, pulsanti grandi, leggibile all'aperto.
 
 ## Schermate cucina e bar
