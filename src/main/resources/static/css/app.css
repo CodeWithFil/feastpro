@@ -163,6 +163,94 @@ td button {
     color: var(--muted);
 }
 
+button.table {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    min-height: 5rem;
+    font-size: 1rem;
+    color: var(--fg);
+    background: var(--bg);
+    border-color: var(--line);
+}
+
+button.table .table-number {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+button.table-open {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+button.table-bill_requested {
+    border: 4px double var(--focus);
+}
+
+.tables-grid,
+.covers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    gap: 0.5rem;
+}
+
+.covers button {
+    margin: 0;
+}
+
+.product {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--soft-line);
+}
+
+.qty {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.qty button {
+    width: 4rem;
+    margin: 0.25rem 0;
+}
+
+.qty-value {
+    min-width: 2rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.small {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.sendbar {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    background: var(--bg);
+}
+
+.sendbar button {
+    margin: 0;
+}
+
+.sendbar #send {
+    flex: 1;
+}
+
+.sendbar #discard {
+    width: 6rem;
+}
+
 dialog {
     color: var(--fg);
     background: var(--bg);

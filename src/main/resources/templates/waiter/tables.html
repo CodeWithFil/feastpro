@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: tavoli</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Tavoli</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: l'elenco potrebbe non essere aggiornato.</p>
+    <button type="button" id="refresh" class="secondary">Aggiorna</button>
+    <div id="map"></div>
+
+    <dialog id="open-dialog">
+        <form method="dialog">
+            <p id="open-title"></p>
+            <p>Quante persone?</p>
+            <div id="covers" class="covers"></div>
+            <button type="button" id="open-cancel" class="secondary">Annulla</button>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/waiter-tables.js}"></script>
+</body>
+</html>
