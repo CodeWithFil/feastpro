@@ -113,6 +113,9 @@ class BillConcurrencyTest {
     }
 
     private void clean() {
+        jdbc.update("DELETE FROM order_line");
+        jdbc.update("DELETE FROM department_ticket");
+        jdbc.update("DELETE FROM customer_order");
         jdbc.update("DELETE FROM bill");
         jdbc.update("DELETE FROM dining_table");
         jdbc.update("DELETE FROM area");

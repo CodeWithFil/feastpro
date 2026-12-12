@@ -19,8 +19,13 @@ public class BillService {
     private final DiningTableRepository tables;
     private final FestivalService festivals;
     private final Clock clock;
+    private final CustomerOrderRepository orderRepository;
+    private final OrderService orderService;
 
-    BillService(BillRepository bills, DiningTableRepository tables, FestivalService festivals, Clock clock) {
+    BillService(BillRepository bills, DiningTableRepository tables, FestivalService festivals, Clock clock,
+            CustomerOrderRepository orderRepository, OrderService orderService) {
+        this.orderRepository = orderRepository;
+        this.orderService = orderService;
         this.bills = bills;
         this.tables = tables;
         this.festivals = festivals;
@@ -50,9 +55,12 @@ public class BillService {
                 .orElseThrow(() -> new ConfigNotFoundException("Conto non trovato."));
         var number = bill.getTableId() == null ? null
                 : tables.findById(bill.getTableId()).map(t -> t.getNumber()).orElse(null);
-        int total = bill.getCovers() * bill.getCoverCentsSnapshot() - bill.getDiscountCents();
+        var orders = orderService.viewsOf(billId);
+        int linesTotal = orders.stream().flatMap(o -> o.tickets().stream()).flatMap(t -> t.lines().stream())
+                .mapToInt(l -> l.priceCents() * l.qty()).sum();
+        int total = linesTotal + bill.getCovers() * bill.getCoverCentsSnapshot() - bill.getDiscountCents();
         return new BillView(bill.getId(), bill.getTableId(), number, bill.getStatus(), bill.getCovers(),
-                bill.getCoverCentsSnapshot(), bill.getDiscountCents(), total, java.util.List.of());
+                bill.getCoverCentsSnapshot(), bill.getDiscountCents(), total, orders);
     }
 
     /** Waiters can only raise the covers; the cashier can also lower them. */
@@ -92,6 +100,9 @@ public class BillService {
     /** Cancels a bill opened by mistake. */
     public void cancel(long userId, long billId) {
         var bill = lockNotClosed(billId);
+        if (orderRepository.existsByBillId(billId)) {
+            throw new ConfigConflictException("Il conto ha degli ordini: serve la cassa per stornarli.");
+        }
         bill.close(BillStatus.CANCELLED, userId, Instant.now(clock));
         bills.saveAndFlush(bill);
     }
