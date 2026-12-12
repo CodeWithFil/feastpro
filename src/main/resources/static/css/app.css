@@ -1,3 +1,30 @@
+:root {
+    color-scheme: light dark;
+    --bg: #fff;
+    --fg: #1a1a1a;
+    --muted: #666;
+    --line: #444;
+    --soft-line: #bbb;
+    --accent: #14532d;
+    --on-accent: #fff;
+    --danger: #991b1b;
+    --focus: #b45309;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #161817;
+        --fg: #e8e8e6;
+        --muted: #aeb2b0;
+        --line: #8a8f8c;
+        --soft-line: #3a3e3c;
+        --accent: #3f9f6b;
+        --on-accent: #0d1210;
+        --danger: #ff8a80;
+        --focus: #ffb454;
+    }
+}
+
 * {
     box-sizing: border-box;
 }
@@ -5,8 +32,8 @@
 body {
     margin: 0;
     font: 1.125rem/1.5 system-ui, sans-serif;
-    color: #1a1a1a;
-    background: #fff;
+    color: var(--fg);
+    background: var(--bg);
 }
 
 main {
@@ -33,39 +60,39 @@ button {
     margin-top: 0.25rem;
     padding: 0.5rem 0.75rem;
     font: inherit;
-    border: 2px solid #444;
+    border: 2px solid var(--line);
     border-radius: 0.5rem;
-    background: #fff;
+    background: var(--bg);
 }
 
 button {
     margin-top: 1.25rem;
     font-weight: 600;
-    color: #fff;
-    border-color: #14532d;
-    background: #14532d;
+    color: var(--on-accent);
+    border-color: var(--accent);
+    background: var(--accent);
     cursor: pointer;
 }
 
 button.secondary {
-    color: #14532d;
-    background: #fff;
+    color: var(--accent);
+    background: var(--bg);
 }
 
 :focus-visible {
-    outline: 3px solid #b45309;
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
 }
 
 .notice {
     padding: 0.75rem;
-    border: 2px solid #14532d;
+    border: 2px solid var(--accent);
     border-radius: 0.5rem;
 }
 
 .notice.error {
-    border-color: #991b1b;
-    color: #991b1b;
+    border-color: var(--danger);
+    color: var(--danger);
 }
 
 .table-wrap {
@@ -81,7 +108,7 @@ th,
 td {
     padding: 0.5rem;
     text-align: left;
-    border-bottom: 1px solid #bbb;
+    border-bottom: 1px solid var(--soft-line);
 }
 
 td button {
@@ -92,7 +119,7 @@ td button {
 .card {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
-    border: 2px solid #444;
+    border: 2px solid var(--line);
     border-radius: 0.5rem;
 }
 
@@ -133,12 +160,14 @@ td button {
 
 .crossed {
     text-decoration: line-through;
-    color: #666;
+    color: var(--muted);
 }
 
 dialog {
+    color: var(--fg);
+    background: var(--bg);
     max-width: 22rem;
-    border: 2px solid #444;
+    border: 2px solid var(--line);
     border-radius: 0.5rem;
 }
 
@@ -156,7 +185,7 @@ dialog {
 
     tr {
         padding: 0.5rem 0;
-        border-bottom: 2px solid #444;
+        border-bottom: 2px solid var(--line);
     }
 
     td {
