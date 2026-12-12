@@ -70,6 +70,16 @@ Usabilità: una mano, schermo da 360 px in su, pulsanti grandi, leggibile all'ap
 - Se la connessione cade, avviso ben visibile: la coda a schermo potrebbe non essere aggiornata.
 - Segnale visivo (e sonoro, disattivabile) per un nuovo ordine.
 
+Regole di v1 per le schermate di reparto:
+- L'indirizzo è `/station/kitchen` o `/station/bar`; la postazione apre solo il proprio reparto.
+- Una scheda mostra al massimo qualche riga: un ordine lungo continua sulla scheda seguente
+  («segue», poi «continua»). Se una scheda non basta, scorre: nessun testo viene tagliato.
+- La rotazione automatica parte spenta e cambia pagina ogni 10 secondi; la scelta resta nel browser,
+  come quella del suono.
+- Dopo «Consegnato» compare per 10 secondi il pulsante «Annulla»; l'annullo resta possibile anche dopo
+  dalle API, ma la schermata non lo mostra più.
+- La prima lettura della coda non suona: suonano solo le schede nuove arrivate dopo.
+
 ## Ciclo di vita
 1. Ordine inviato: compare nei reparti e nel conto del tavolo.
 2. Consegnato: sparisce dai reparti, **resta nel conto**.

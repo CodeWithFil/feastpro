@@ -122,10 +122,29 @@ conti aperti sullo stesso tavolo non esistono. Le scritture su un conto bloccano
 così due invii dello stesso `client_uuid` si mettono in fila e il secondo trova il primo.
 
 ## Tempo reale
-Provvisorio fino alla milestone 4: la mappa dei tavoli sul telefono rilegge i dati ogni 5 secondi.
+Server-Sent Events su `GET /api/stream` (package `realtime`): il server notifica "è cambiato X", il
+client rilegge i dati. Alla riconnessione rilegge tutto.
+- Eventi `changed` con dati `{"kind":"TABLES"}` (un conto è cambiato) o
+  `{"kind":"TICKETS","department":"KITCHEN"}` (una scheda è comparsa o ha cambiato stato).
+- I servizi pubblicano l'evento nella loro transazione; l'hub lo spedisce solo dopo il commit, così
+  chi rilegge trova i dati già salvati.
+- Una postazione riceve solo le schede del proprio reparto; gli altri ruoli ricevono tutto.
+- Ogni 15 secondi l'hub controlla che ogni flusso abbia ancora una sessione valida (utente attivo,
+  stessa password, entro 12 ore dal login): se no, lo chiude. Un utente ha al massimo 5 flussi aperti,
+  il più vecchio si chiude. Lo stesso controllo vale per le richieste normali (`SessionRules`).
 
-Server-Sent Events: il server notifica "è cambiato X", il client rilegge i dati.
-Alla riconnessione rilegge tutto.
+Reparti (milestone 4):
+
+| Percorso | Funzione |
+|---|---|
+| GET /api/stations/{department}/tickets | coda del reparto e ora del server; STATION solo il proprio, ADMIN entrambi |
+| GET /api/tickets/pending | schede non consegnate di entrambi i reparti (WAITER e sopra) |
+| POST /api/tickets/{id}/deliver, /undo | consegna e annullo, 204; STATION solo il proprio, WAITER e sopra qualsiasi |
+| GET /station/{kitchen|bar} | pagina a schermo intero della postazione |
+| GET /waiter/pending | pagina "Da consegnare" del telefono |
+
+Consegna e annullo bloccano la riga della scheda e si possono ripetere senza effetto. La risposta porta
+`serverTime`: i minuti di attesa si calcolano con l'ora del server, non con quella del monitor.
 
 ## Conto in PDF
 - Interfaccia `BillRenderer`; implementazione v1 `PdfBillRenderer`.

@@ -21,7 +21,7 @@ Thymeleaf + JavaScript senza framework, CSS proprio, openhtmltopdf (io.github.op
   esclusivamente tramite le API REST. Nessun software desktop, nessun database condiviso.
 - Codice, nomi di classi, tabelle e commit in inglese. Testi dell'interfaccia in italiano.
 - Package base `it.codewithfil.festpro`. Il prodotto si chiama FestPro (il repository è `feastpro`).
-- Package per funzionalità: auth, menu, tables, orders (conti compresi), printing, festival,
+- Package per funzionalità: auth, menu, tables, orders (conti compresi), printing, festival, realtime,
   stations, reports, audit.
 - Importi sempre in centesimi (interi). Mai float o double.
 - Prezzi e totali calcolati solo dal server.
