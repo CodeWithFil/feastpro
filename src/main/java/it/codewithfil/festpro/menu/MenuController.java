@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Access is limited to ADMIN by the rule for /api/admin/** in SecurityConfig. */
 @RestController
-class MenuController {
+public class MenuController {
 
     record ProductView(long id, long categoryId, String name, int priceCents, Department department,
             boolean available, int sortOrder, List<Allergen> allergens) {
@@ -26,7 +26,7 @@ class MenuController {
         }
     }
 
-    record CategoryView(long id, long festivalId, String name, int sortOrder, List<ProductView> products) {
+    public record CategoryView(long id, long festivalId, String name, int sortOrder, List<ProductView> products) {
         static CategoryView of(Category c, List<Product> products) {
             return new CategoryView(c.getId(), c.getFestivalId(), c.getName(), c.getSortOrder(),
                     products.stream().map(ProductView::of).toList());

@@ -74,6 +74,11 @@ public class FestivalService {
     }
 
     @Transactional(readOnly = true)
+    public Festival activeFestival() {
+        return festivals.findByActiveTrue().orElseThrow(() -> new ConfigConflictException("Nessun festival attivo."));
+    }
+
+    @Transactional(readOnly = true)
     public Festival find(long id) {
         return festivals.findById(id).orElseThrow(() -> new ConfigNotFoundException("Festival non trovato."));
     }

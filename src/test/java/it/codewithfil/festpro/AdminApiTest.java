@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import it.codewithfil.festpro.auth.Role;
 import it.codewithfil.festpro.auth.UserService;
+import it.codewithfil.festpro.stations.Department;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +36,8 @@ public abstract class AdminApiTest {
 
     protected MockHttpSession admin;
     protected MockHttpSession cashier;
+    protected MockHttpSession waiter;
+    protected MockHttpSession station;
 
     @BeforeEach
     void signIn() throws Exception {
@@ -42,6 +45,10 @@ public abstract class AdminApiTest {
         users.create("cassa.prova", "password-cassa", Role.CASHIER, null);
         admin = login("capo.prova", "password-capo");
         cashier = login("cassa.prova", "password-cassa");
+        users.create("cameriere.prova", "482913", Role.WAITER, null);
+        users.create("cucina.prova", "password-cucina", Role.STATION, Department.KITCHEN);
+        waiter = login("cameriere.prova", "482913");
+        station = login("cucina.prova", "password-cucina");
     }
 
     private MockHttpSession login(String username, String secret) throws Exception {
@@ -72,6 +79,18 @@ public abstract class AdminApiTest {
         return idOf(asAdmin(HttpMethod.POST, "/api/admin/festivals", """
                 {"name":"%s","startsOn":"2027-08-01","endsOn":"2027-08-05","coverCents":200,
                  "billHeader":"","paperFormat":"ROLL_80"}""".formatted(name)));
+    }
+
+    /** Creates an area through the API and returns its id. */
+    protected long newArea(long festivalId, String name) throws Exception {
+        return idOf(asAdmin(HttpMethod.POST, "/api/admin/festivals/" + festivalId + "/areas",
+                "{\"name\":\"" + name + "\"}"));
+    }
+
+    /** Creates a table through the API and returns its id. */
+    protected long newTable(long festivalId, long areaId, int number, int seats) throws Exception {
+        return idOf(asAdmin(HttpMethod.POST, "/api/admin/festivals/" + festivalId + "/tables",
+                "{\"number\":%d,\"areaId\":%d,\"seats\":%d}".formatted(number, areaId, seats)));
     }
 
     protected static long idOf(ResultActions result) throws Exception {
