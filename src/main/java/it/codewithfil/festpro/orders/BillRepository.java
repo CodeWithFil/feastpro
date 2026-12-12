@@ -15,6 +15,9 @@ public interface BillRepository extends JpaRepository<Bill, Long> {
 
     List<Bill> findByFestivalIdAndStatusIn(long festivalId, Collection<BillStatus> statuses);
 
+    List<Bill> findByFestivalIdAndStatusInAndClosedAtGreaterThanEqualAndClosedAtLessThanOrderByClosedAtDescIdDesc(
+            long festivalId, Collection<BillStatus> statuses, java.time.Instant from, java.time.Instant to);
+
     /** Takes a write lock on the row, so changes to one bill run one after the other. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Bill b where b.id = :id")

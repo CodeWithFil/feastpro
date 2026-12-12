@@ -109,6 +109,12 @@ public class MenuService {
         return saved;
     }
 
+    /** The cashier marks a product as sold out, or available again. */
+    public void setAvailable(long id, boolean available) {
+        var product = products.findById(id).orElseThrow(() -> new ConfigNotFoundException("Prodotto non trovato."));
+        product.setAvailable(available);
+    }
+
     public void deleteProduct(long id) {
         products.delete(findProduct(id));
         products.flush();

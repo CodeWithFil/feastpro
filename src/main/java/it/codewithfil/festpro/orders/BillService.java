@@ -1,5 +1,7 @@
 package it.codewithfil.festpro.orders;
 
+import it.codewithfil.festpro.audit.AuditAction;
+import it.codewithfil.festpro.audit.AuditLog;
 import it.codewithfil.festpro.auth.Role;
 import it.codewithfil.festpro.festival.ConfigConflictException;
 import it.codewithfil.festpro.festival.ConfigNotFoundException;
@@ -24,10 +26,13 @@ public class BillService {
     private final CustomerOrderRepository orderRepository;
     private final OrderService orderService;
     private final ApplicationEventPublisher events;
+    private final AuditLog audit;
 
     BillService(BillRepository bills, DiningTableRepository tables, FestivalService festivals, Clock clock,
-            CustomerOrderRepository orderRepository, OrderService orderService, ApplicationEventPublisher events) {
+            CustomerOrderRepository orderRepository, OrderService orderService, ApplicationEventPublisher events,
+            AuditLog audit) {
         this.events = events;
+        this.audit = audit;
         this.orderRepository = orderRepository;
         this.orderService = orderService;
         this.bills = bills;
@@ -108,14 +113,69 @@ public class BillService {
         tablesChanged();
     }
 
-    /** Cancels a bill opened by mistake. */
-    public void cancel(long userId, long billId) {
+    /**
+     * Cancels a bill opened by mistake. A waiter can only cancel a bill without orders; the cashier can also
+     * cancel one whose lines are all voided.
+     */
+    public void cancel(Role role, long userId, long billId) {
         var bill = lockNotClosed(billId);
         if (orderRepository.existsByBillId(billId)) {
-            throw new ConfigConflictException("Il conto ha degli ordini: serve la cassa per stornarli.");
+            if (role == Role.WAITER) {
+                throw new ConfigConflictException("Il conto ha degli ordini: serve la cassa per stornarli.");
+            }
+            boolean live = orderService.viewsOf(billId).stream().flatMap(o -> o.tickets().stream())
+                    .flatMap(t -> t.lines().stream()).anyMatch(l -> l.remaining() > 0);
+            if (live) {
+                throw new ConfigConflictException("Ci sono righe da stornare prima di annullare il conto.");
+            }
         }
         bill.close(BillStatus.CANCELLED, userId, Instant.now(clock));
         bills.saveAndFlush(bill);
+        audit.record(AuditAction.BILL_CANCELLED, userId, "conto " + billId);
+        tablesChanged();
+    }
+
+    /** Marks the bill as paid and frees the table. Returns how many tickets are still to be delivered. */
+    public int close(long userId, long billId) {
+        var bill = lockNotClosed(billId);
+        bill.close(BillStatus.PAID, userId, Instant.now(clock));
+        bills.saveAndFlush(bill);
+        var orders = orderService.viewsOf(billId);
+        int total = BillView.linesTotal(orders) + bill.getCovers() * bill.getCoverCentsSnapshot()
+                - bill.getDiscountCents();
+        audit.record(AuditAction.BILL_CLOSED, userId, "conto " + billId + ", totale " + total + " centesimi");
+        tablesChanged();
+        return BillView.pendingTickets(orders);
+    }
+
+    /** The discount is an amount in cents, from 0 up to lines plus covers. */
+    public void setDiscount(long userId, long billId, int cents) {
+        var bill = lockNotClosed(billId);
+        if (cents < 0 || cents > gross(bill)) {
+            throw new InvalidConfigException("Lo sconto va da 0 al totale del conto.");
+        }
+        bill.setDiscountCents(cents);
+        bills.saveAndFlush(bill);
+        audit.record(AuditAction.DISCOUNT_SET, userId, "conto " + billId + ", sconto " + cents + " centesimi");
+        tablesChanged();
+    }
+
+    /** Takes a bill paid by mistake back to OPEN, if its table is still free. */
+    public void reopen(long userId, long billId) {
+        var bill = bills.lockById(billId).orElseThrow(() -> new ConfigNotFoundException("Conto non trovato."));
+        if (bill.getStatus() != BillStatus.PAID) {
+            throw new ConfigConflictException("Si riapre solo un conto pagato.");
+        }
+        if (bill.getTableId() == null) {
+            throw new ConfigConflictException("Una vendita al banco non si riapre.");
+        }
+        tables.lockById(bill.getTableId());
+        if (bills.existsByTableIdAndStatusIn(bill.getTableId(), BillStatus.NOT_CLOSED)) {
+            throw new ConfigConflictException("Il tavolo è occupato.");
+        }
+        bill.reopen();
+        bills.saveAndFlush(bill);
+        audit.record(AuditAction.BILL_REOPENED, userId, "conto " + billId);
         tablesChanged();
     }
 

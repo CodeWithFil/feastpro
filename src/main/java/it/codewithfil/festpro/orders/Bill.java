@@ -86,6 +86,17 @@ public class Bill {
         this.closedAt = at;
     }
 
+    void setDiscountCents(int discountCents) {
+        this.discountCents = discountCents;
+    }
+
+    /** Takes a paid bill back to work. */
+    void reopen() {
+        this.status = BillStatus.OPEN;
+        this.closedBy = null;
+        this.closedAt = null;
+    }
+
     void moveTo(long tableId) {
         this.tableId = tableId;
     }
@@ -96,6 +107,10 @@ public class Bill {
 
     public long getFestivalId() {
         return festivalId;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
     }
 
     public Long getTableId() {
