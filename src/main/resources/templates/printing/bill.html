@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+<title th:text="${doc.festivalName}">Conto</title>
+<style th:utext="${css}"></style>
+</head>
+<body>
+<div id="where" th:text="${doc.where}">Tavolo 1</div>
+<div class="title" th:text="${doc.festivalName}">Festival</div>
+<div class="header" th:if="${header != null}" th:text="${header}">Intestazione</div>
+<div class="when" th:text="${when}">01/01/2027 20:00</div>
+<table class="rows">
+<tr th:each="row : ${rows}">
+<td class="qty" th:text="${row.qty} + ' x'">1 x</td>
+<td class="what"><span th:text="${row.name}">Piatto</span><span class="small" th:if="${row.note != null}" th:text="${row.note}">nota</span><span class="small" th:text="${row.unit}">1,00 €</span></td>
+<td class="amount" th:text="${row.amount}">1,00 €</td>
+</tr>
+</table>
+<table class="sums">
+<tr th:if="${covers != null}"><td th:text="${covers}">Coperti</td><td class="amount" th:text="${coversAmount}">0</td></tr>
+<tr th:if="${discount != null}"><td>Sconto</td><td class="amount" th:text="${discount}">0</td></tr>
+<tr class="total"><td>Totale</td><td class="amount" th:text="${total}">0</td></tr>
+</table>
+<div class="notice">Documento non fiscale</div>
+</body>
+</html>
