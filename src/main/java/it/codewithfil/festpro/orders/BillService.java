@@ -1,5 +1,6 @@
 package it.codewithfil.festpro.orders;
 
+import it.codewithfil.festpro.auth.Role;
 import it.codewithfil.festpro.festival.ConfigConflictException;
 import it.codewithfil.festpro.festival.ConfigNotFoundException;
 import it.codewithfil.festpro.festival.FestivalService;
@@ -40,5 +41,66 @@ public class BillService {
         }
         return bills.saveAndFlush(new Bill(festival.getId(), tableId, covers, festival.getCoverCents(), waiterId,
                 Instant.now(clock)));
+    }
+
+    /** A bill as a client sees it. Waiters only see bills that are not closed. */
+    @Transactional(readOnly = true)
+    public BillView view(long billId, boolean seesClosed) {
+        var bill = bills.findById(billId).filter(b -> seesClosed || b.getStatus().isNotClosed())
+                .orElseThrow(() -> new ConfigNotFoundException("Conto non trovato."));
+        var number = bill.getTableId() == null ? null
+                : tables.findById(bill.getTableId()).map(t -> t.getNumber()).orElse(null);
+        int total = bill.getCovers() * bill.getCoverCentsSnapshot() - bill.getDiscountCents();
+        return new BillView(bill.getId(), bill.getTableId(), number, bill.getStatus(), bill.getCovers(),
+                bill.getCoverCentsSnapshot(), bill.getDiscountCents(), total, java.util.List.of());
+    }
+
+    /** Waiters can only raise the covers; the cashier can also lower them. */
+    public Bill changeCovers(Role role, long billId, int covers) {
+        var bill = lockNotClosed(billId);
+        int seats = bill.getTableId() == null ? 99
+                : tables.findById(bill.getTableId()).map(t -> t.getSeats()).orElse(99);
+        if (covers < 1 || covers > seats) {
+            throw new InvalidConfigException("I coperti vanno da 1 a " + seats + ".");
+        }
+        if (covers < bill.getCovers() && role == Role.WAITER) {
+            throw new ConfigConflictException("Solo la cassa può ridurre i coperti.");
+        }
+        bill.setCovers(covers);
+        return bills.saveAndFlush(bill);
+    }
+
+    /** The waiter tells the cashier that the table asks for the bill. Repeating it changes nothing. */
+    public void requestBill(long billId) {
+        var bill = lockNotClosed(billId);
+        bill.setStatus(BillStatus.BILL_REQUESTED);
+        bills.saveAndFlush(bill);
+    }
+
+    /** Moves a bill to a free table of the same festival. */
+    public void move(long billId, long tableId) {
+        var bill = lockNotClosed(billId);
+        var target = tables.lockById(tableId).filter(t -> t.getFestivalId() == bill.getFestivalId())
+                .orElseThrow(() -> new ConfigNotFoundException("Tavolo non trovato."));
+        if (bills.existsByTableIdAndStatusIn(target.getId(), BillStatus.NOT_CLOSED)) {
+            throw new ConfigConflictException("Il tavolo è già occupato.");
+        }
+        bill.moveTo(target.getId());
+        bills.saveAndFlush(bill);
+    }
+
+    /** Cancels a bill opened by mistake. */
+    public void cancel(long userId, long billId) {
+        var bill = lockNotClosed(billId);
+        bill.close(BillStatus.CANCELLED, userId, Instant.now(clock));
+        bills.saveAndFlush(bill);
+    }
+
+    private Bill lockNotClosed(long billId) {
+        var bill = bills.lockById(billId).orElseThrow(() -> new ConfigNotFoundException("Conto non trovato."));
+        if (!bill.getStatus().isNotClosed()) {
+            throw new ConfigConflictException("Il conto è chiuso.");
+        }
+        return bill;
     }
 }

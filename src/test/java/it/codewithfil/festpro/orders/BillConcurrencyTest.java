@@ -72,6 +72,46 @@ class BillConcurrencyTest {
         }
     }
 
+    @Test
+    void move_concurrentlyToSameFreeTable_onlyOneWins() throws Exception {
+        clean();
+        try {
+            var festival = festivals.create(new FestivalInput("Gara", LocalDate.of(2027, 8, 1),
+                    LocalDate.of(2027, 8, 2), 0, "", PaperFormat.ROLL_80, null, null, null)).getId();
+            var area = tables.createArea(festival, "Sala").getId();
+            var waiter = users.create("gara.cameriere", "482913", Role.WAITER, null).getId();
+            var target = tables.create(festival, 9, area, 6).getId();
+            var billIds = new java.util.ArrayList<Long>();
+            for (int number = 1; number <= 4; number++) {
+                var table = tables.create(festival, number, area, 6).getId();
+                billIds.add(bills.open(waiter, table, 2).getId());
+            }
+            var start = new CountDownLatch(1);
+            try (var pool = Executors.newFixedThreadPool(4)) {
+                var results = billIds.stream().map(id -> pool.submit(() -> {
+                    start.await();
+                    try {
+                        bills.move(id, target);
+                        return true;
+                    } catch (RuntimeException lost) {
+                        return false;
+                    }
+                })).toList();
+                start.countDown();
+                long winners = 0;
+                for (var result : results) {
+                    winners += result.get() ? 1 : 0;
+                }
+
+                assertThat(winners).isEqualTo(1);
+                assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM bill WHERE table_id = ?", Integer.class, target))
+                        .isEqualTo(1);
+            }
+        } finally {
+            clean();
+        }
+    }
+
     private void clean() {
         jdbc.update("DELETE FROM bill");
         jdbc.update("DELETE FROM dining_table");

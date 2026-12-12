@@ -80,6 +80,12 @@ public class Bill {
         this.status = status;
     }
 
+    void close(BillStatus status, long userId, Instant at) {
+        this.status = status;
+        this.closedBy = userId;
+        this.closedAt = at;
+    }
+
     void moveTo(long tableId) {
         this.tableId = tableId;
     }
