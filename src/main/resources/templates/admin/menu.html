@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: menù</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Menù</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="no-festival" class="notice" hidden>Non c’è un festival attivo. <a th:href="@{/admin/festival}">Creane o attivane uno</a>.</p>
+
+    <div id="content" hidden>
+        <p>Festival: <strong id="festival-name"></strong></p>
+        <div id="menu"></div>
+        <form id="category-form">
+            <label for="category-name">Nuova categoria</label>
+            <input id="category-name" required maxlength="80" autocomplete="off">
+            <button type="submit">Aggiungi categoria</button>
+        </form>
+    </div>
+
+    <dialog id="product-dialog">
+        <form id="product-form" method="dialog">
+            <p id="product-title"></p>
+            <label for="product-name">Nome</label>
+            <input id="product-name" required maxlength="80" autocomplete="off">
+            <label for="product-price">Prezzo (euro)</label>
+            <input id="product-price" inputmode="decimal" required autocomplete="off">
+            <label for="product-department">Reparto</label>
+            <select id="product-department">
+                <option value="KITCHEN">Cucina</option>
+                <option value="BAR">Bar</option>
+            </select>
+            <label><input id="product-available" type="checkbox" checked> Disponibile</label>
+            <fieldset>
+                <legend>Allergeni</legend>
+                <div id="allergens" class="checks"></div>
+            </fieldset>
+            <button type="submit">Salva</button>
+            <button type="button" id="product-cancel" class="secondary">Annulla</button>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/menu.js}"></script>
+</body>
+</html>

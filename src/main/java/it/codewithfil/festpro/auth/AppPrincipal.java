@@ -1,5 +1,6 @@
 package it.codewithfil.festpro.auth;
 
+import it.codewithfil.festpro.stations.Department;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

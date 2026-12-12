@@ -36,11 +36,12 @@ Per le postazioni fisse è preferibile il cavo Ethernet.
 | Tabella | Campi principali |
 |---|---|
 | user | username, secret_hash, role, department (solo STATION), active, must_change_password |
-| festival | name, starts_on, ends_on, cover_cents, bill_header, paper_format, paper_width_mm, paper_height_mm (null = variabile), active |
+| festival | name, starts_on, ends_on, cover_cents, bill_header, paper_format, paper_width_mm, paper_height_mm (null = variabile), active, active_slot |
 | area | festival_id, name |
 | dining_table | festival_id, area_id, number, seats; unico (festival_id, number) |
-| category | festival_id, name, sort_order |
-| product | category_id, name, price_cents, department, available, allergens |
+| category | festival_id, name, sort_order; unico (festival_id, name) |
+| product | category_id, name, price_cents, department, available, sort_order; unico (category_id, name) |
+| product_allergen | product_id, allergen (uno dei 14 dell'elenco fisso); si cancella con il prodotto |
 | bill | table_id (null = banco), counter_number (solo banco), covers, status, discount_cents, cover_cents_snapshot, opened_by, opened_at, closed_by, closed_at, version |
 | customer_order | bill_id, client_uuid (unique), waiter_id, created_at |
 | department_ticket | order_id, department, status (PENDING, DELIVERED), delivered_at, delivered_by, version |
@@ -85,6 +86,20 @@ sul tavolo), non solo dall'interfaccia.
 | GET /api/bills/{id}/pdf | CASHIER |
 | GET /api/stream (SSE) | qualsiasi utente autenticato |
 | /api/admin/** | ADMIN |
+
+Configurazione (milestone 2), tutte sotto `/api/admin`:
+
+| Percorso | Funzione |
+|---|---|
+| GET, POST /festivals; PUT, DELETE /festivals/{id}; POST /festivals/{id}/activate | festival; `copyFromFestivalId` nella creazione duplica tavoli e menù |
+| GET, POST /festivals/{id}/areas; PUT, DELETE /areas/{id} | zone |
+| GET, POST /festivals/{id}/tables; POST /festivals/{id}/tables/bulk; PUT, DELETE /tables/{id} | tavoli |
+| GET /festivals/{id}/menu; POST /festivals/{id}/categories; PUT, DELETE /categories/{id}; POST /categories/{id}/move | categorie |
+| POST /categories/{id}/products; PUT, DELETE /products/{id}; POST /products/{id}/move | prodotti |
+
+`active_slot` vale 1 se il festival è attivo e NULL altrimenti, con indice unico: il database
+non lascia due festival attivi. I prezzi sono in centesimi, interi; la modifica di un prezzo
+finisce nel registro (`PRICE_CHANGED`). L'enum `Department` sta nel package `stations`.
 
 CASHIER e ADMIN includono i permessi di WAITER; STATION no.
 

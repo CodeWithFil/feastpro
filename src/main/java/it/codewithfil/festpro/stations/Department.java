@@ -1,4 +1,4 @@
-package it.codewithfil.festpro.auth;
+package it.codewithfil.festpro.stations;
 
 public enum Department {
     KITCHEN,

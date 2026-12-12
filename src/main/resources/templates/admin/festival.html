@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: festival</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Festival</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+
+    <div id="list"></div>
+
+    <h2 id="form-title">Nuovo festival</h2>
+    <form id="festival-form">
+        <label for="name">Nome</label>
+        <input id="name" required maxlength="80" autocomplete="off">
+        <label for="startsOn">Primo giorno</label>
+        <input id="startsOn" type="date" required>
+        <label for="endsOn">Ultimo giorno</label>
+        <input id="endsOn" type="date" required>
+        <label for="cover">Coperto a persona (euro)</label>
+        <input id="cover" inputmode="decimal" required value="0" autocomplete="off">
+        <label for="billHeader">Intestazione del conto</label>
+        <input id="billHeader" maxlength="200" autocomplete="off">
+        <label for="paperFormat">Formato del conto</label>
+        <select id="paperFormat">
+            <option value="ROLL_58">Rotolo 58 mm</option>
+            <option value="ROLL_80" selected>Rotolo 80 mm</option>
+            <option value="A6">A6</option>
+            <option value="A5">A5</option>
+            <option value="A4">A4</option>
+            <option value="CUSTOM">Personalizzato</option>
+        </select>
+        <div id="custom-fields" hidden>
+            <label for="paperWidthMm">Larghezza (mm, da 30 a 300)</label>
+            <input id="paperWidthMm" inputmode="numeric" autocomplete="off">
+            <label for="paperHeightMm">Altezza (mm, da 50 a 1000; vuota = si adatta al contenuto)</label>
+            <input id="paperHeightMm" inputmode="numeric" autocomplete="off">
+        </div>
+        <div id="copy-field">
+            <label for="copyFrom">Copia tavoli e menù da</label>
+            <select id="copyFrom"><option value="">Niente, parto da zero</option></select>
+        </div>
+        <button type="submit" id="save">Crea festival</button>
+        <button type="button" id="cancel" class="secondary" hidden>Annulla la modifica</button>
+    </form>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/festival.js}"></script>
+</body>
+</html>

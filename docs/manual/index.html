@@ -14,6 +14,7 @@
     <a href="#stato">A che punto è</a>
     <a href="#preparazione">Preparazione</a>
     <a href="#accesso">Accesso e utenti</a>
+    <a href="#festival">Preparare un festival</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
@@ -23,9 +24,12 @@
 <main>
   <section id="stato">
     <h2>A che punto è</h2>
-    <p class="note">FestPro non si può ancora usare in un festival. Oggi c'è l'accesso: si entra
-      con il proprio utente e l'admin gestisce gli utenti. Tavoli, ordini e conti arrivano con
-      le prossime tappe, e dopo il login si vede solo una pagina di benvenuto.</p>
+    <p class="note">FestPro non si può ancora usare in un festival. Oggi ci sono l'accesso e la
+      preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. Ordini e
+      conti arrivano con le prossime tappe, e chi non è admin dopo il login vede solo una
+      pagina di benvenuto.</p>
+    <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
+      impostazioni da cambiare.</p>
     <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
       utenti. Le istruzioni per camerieri, cassa, cucina e bar si aggiungeranno insieme alle
       funzioni.</p>
@@ -108,6 +112,46 @@
     </ul>
   </section>
 
+  <section id="festival">
+    <h2>Preparare un festival</h2>
+    <p>Lo fa l'admin, dalla pagina iniziale. Ci sono tre pagine: <strong>Festival</strong>,
+      <strong>Zone e tavoli</strong>, <strong>Menù</strong>. Funzionano anche dal telefono. I prezzi
+      si scrivono in euro (<code>8</code> o <code>8,50</code>); il programma li tiene in centesimi.</p>
+
+    <h3>1. Il festival</h3>
+    <p>In <em>Festival</em> scrivi nome, date, coperto a persona, intestazione del conto e formato
+      della carta. Il primo festival che crei diventa subito quello attivo. Gli altri restano
+      fermi finché non premi <em>Attiva</em>. Tavoli e menù si preparano sempre sul festival
+      attivo, e ce n'è uno solo alla volta.</p>
+    <p>Per il formato <em>Personalizzato</em> servono la larghezza (da 30 a 300 mm) e, se vuoi,
+      l'altezza (da 50 a 1000 mm). Senza altezza il conto si adatta al contenuto.</p>
+
+    <h3>2. Zone e tavoli</h3>
+    <p>Crea prima le zone (per esempio Sala e Giardino), poi i tavoli. Con <em>Crea più
+      tavoli</em> metti un intervallo, per esempio dal 1 al 60, la zona e i posti. Se anche solo
+      un numero esiste già, non viene creato niente e il messaggio ti dice quali numeri
+      bloccano. Al massimo 200 tavoli per volta. Ogni tavolo si modifica o si elimina dall'elenco.</p>
+
+    <h3>3. Il menù</h3>
+    <p>Crea le categorie, poi i prodotti: nome, prezzo, reparto (cucina o bar), se è disponibile
+      e gli allergeni. Gli allergeni sono i 14 previsti per legge, da spuntare: non se ne
+      aggiungono altri. I pulsanti <em>Su</em> e <em>Giù</em> cambiano l'ordine, che è quello
+      che vedranno i camerieri.</p>
+
+    <h3>Cosa si può eliminare</h3>
+    <ul>
+      <li>Una zona si elimina solo se non ha tavoli, una categoria solo se non ha prodotti.</li>
+      <li>Un prodotto già usato in un ordine non si elimina: segnalo come non disponibile.</li>
+      <li>Un festival con tavoli o menù non si elimina, e nemmeno quello attivo.</li>
+    </ul>
+
+    <h3>Ripartire da un festival precedente</h3>
+    <p>Quando crei un nuovo festival, il menù a tendina <em>Copia tavoli e menù da</em> porta
+      zone, tavoli, categorie, prodotti e allergeni. I prodotti ripartono disponibili. Nome, date,
+      coperto, intestazione e formato del conto li scrivi di nuovo. La copia è indipendente:
+      cambiare un prezzo nel nuovo festival non tocca il vecchio.</p>
+  </section>
+
   <section id="avvio">
     <h2>Avvio e arresto</h2>
     <p>Prima il database:</p>
@@ -127,6 +171,8 @@
   <section id="test">
     <h2>Test</h2>
     <pre><code>./mvnw verify</code></pre>
+    <p>Il convertitore euro-centesimi della pagina ha un suo test, che parte solo se hai Node:</p>
+    <pre><code>node --test src/test/js</code></pre>
     <p>I test creano un database temporaneo con Docker, quindi non toccano i tuoi dati. La
       prima volta ci mettono di più, perché scaricano l'immagine di MySQL.</p>
     <p>Gli stessi test girano su GitHub a ogni pull request e a ogni push su

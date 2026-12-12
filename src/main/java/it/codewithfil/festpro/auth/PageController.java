@@ -1,5 +1,6 @@
 package it.codewithfil.festpro.auth;
 
+import it.codewithfil.festpro.stations.Department;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,6 +17,21 @@ class PageController {
     @GetMapping("/admin/users")
     String adminUsers() {
         return "admin/users";
+    }
+
+    @GetMapping("/admin/festival")
+    String adminFestival() {
+        return "admin/festival";
+    }
+
+    @GetMapping("/admin/tables")
+    String adminTables() {
+        return "admin/tables";
+    }
+
+    @GetMapping("/admin/menu")
+    String adminMenu() {
+        return "admin/menu";
     }
 
     @GetMapping("/change-password")

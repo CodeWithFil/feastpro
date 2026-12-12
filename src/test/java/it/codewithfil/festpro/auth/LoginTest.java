@@ -13,6 +13,7 @@ import it.codewithfil.festpro.TestcontainersConfiguration;
 import it.codewithfil.festpro.audit.AuditAction;
 import it.codewithfil.festpro.audit.AuditEntry;
 import it.codewithfil.festpro.audit.AuditRepository;
+import it.codewithfil.festpro.stations.Department;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

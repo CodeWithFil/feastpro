@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: zone e tavoli</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main>
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Zone e tavoli</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <p id="no-festival" class="notice" hidden>Non c’è un festival attivo. <a th:href="@{/admin/festival}">Creane o attivane uno</a>.</p>
+
+    <div id="content" hidden>
+        <p>Festival: <strong id="festival-name"></strong></p>
+
+        <h2>Zone</h2>
+        <div id="areas"></div>
+        <form id="area-form">
+            <label for="area-name">Nuova zona</label>
+            <input id="area-name" required maxlength="80" autocomplete="off">
+            <button type="submit">Aggiungi zona</button>
+        </form>
+
+        <h2>Crea più tavoli</h2>
+        <form id="range-form">
+            <label for="from">Dal numero</label>
+            <input id="from" inputmode="numeric" required autocomplete="off">
+            <label for="to">Al numero</label>
+            <input id="to" inputmode="numeric" required autocomplete="off">
+            <label for="range-area">Zona</label>
+            <select id="range-area"></select>
+            <label for="range-seats">Posti per tavolo</label>
+            <input id="range-seats" inputmode="numeric" required value="4" autocomplete="off">
+            <button type="submit">Crea i tavoli</button>
+        </form>
+
+        <h2>Tavoli</h2>
+        <div id="tables"></div>
+    </div>
+
+    <dialog id="table-dialog">
+        <form id="table-form" method="dialog">
+            <p id="table-title"></p>
+            <label for="table-number">Numero</label>
+            <input id="table-number" inputmode="numeric" required autocomplete="off">
+            <label for="table-area">Zona</label>
+            <select id="table-area"></select>
+            <label for="table-seats">Posti</label>
+            <input id="table-seats" inputmode="numeric" required autocomplete="off">
+            <button type="submit">Salva</button>
+            <button type="button" id="table-cancel" class="secondary">Annulla</button>
+        </form>
+    </dialog>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/tables.js}"></script>
+</body>
+</html>
