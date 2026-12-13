@@ -12,3 +12,7 @@ backups/
 Thumbs.db
 .claude/settings.local.json
 .claude/skills/
+
+certs/
+*.p12
+*.pfx
