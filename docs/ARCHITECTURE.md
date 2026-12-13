@@ -191,8 +191,24 @@ quantità rimasta) e lo passa al `BillRenderer`. `PdfBillRenderer` usa un templa
 variabile: il primo passaggio impagina su un foglio molto alto e misura il contenuto. Un errore diventa
 `PdfException` e una risposta 500 «Non riesco a generare il PDF».
 
+Riepiloghi e report (milestone 7), package `reports`:
+
+| Percorso | Funzione |
+|---|---|
+| GET /api/reports/day?day= | riepilogo della giornata del festival attivo (CASHIER, ADMIN) |
+| GET /api/reports/day/csv?day= | lo stesso in CSV (CASHIER, ADMIN) |
+| GET /api/reports/festival/{id}, /csv | report finale e CSV (ADMIN) |
+| GET /cashier/summary, /admin/report | pagine |
+
+`ReportService` legge con `JdbcClient` solo i conti PAID; i totali sono interi in centesimi, raggruppati
+per giornata con `BusinessDay`. `CsvWriter` produce UTF-8 con BOM, `;`, CRLF e protegge dalle formule.
+
 ## Esercizio
-- Avvio con uno script unico: MySQL in Docker, applicazione come jar.
-- Backup automatico del database ogni 15 minuti, con ripristino provato prima del festival.
+- Avvio con uno script unico (`scripts/start.ps1`): MySQL in Docker, applicazione come jar con il profilo
+  `prod`. Il profilo serve HTTPS da un file PKCS12 (`FESTPRO_SSL_KEYSTORE`, `FESTPRO_SSL_KEYSTORE_PASSWORD`),
+  porta `FESTPRO_PORT` (443), cookie Secure; senza certificato l'app non parte.
+- Backup automatico del database ogni 15 minuti (`scripts/backup.ps1` con `install-backup-task.ps1`):
+  `mysqldump --single-transaction` nel container, file scritto con nome temporaneo e rinominato a fine copia,
+  tenuti gli ultimi 96 e l'ultimo di ogni giorno per 30 giorni. Ripristino con `scripts/restore.ps1`, provato.
 - Gruppo di continuità (UPS) per PC, e router.
-- Log su file con rotazione.
+- Log su file con rotazione: `logs/festpro.log`, 10 MB per file, 14 giorni, 1 GB in tutto.
