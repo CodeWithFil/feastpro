@@ -20,6 +20,12 @@ Ogni criterio di `docs/SPEC.md` con il controllo che lo verifica. I test girano 
 | 13 | Tutto funziona con il router scollegato da internet. | `NoExternalResourcesTest` (nessun URL esterno in pagine, script, fogli di stile e manuale; font nel jar). Prova manuale: staccare il cavo internet del router e fare un ordine da un telefono (da rifare nella prova generale). |
 | 14 | Prova di carico: 20 camerieri e 60 tavoli senza errori. | `LoadTest.twentyWaiters_sixtyTables_noErrors`: 20 thread, 60 tavoli, 120 ordini misti, un invio ripetuto per tavolo; nessun errore, nessun doppione, schede coerenti. Verifica a livello di servizi: la prova con telefoni veri resta alla prova generale. |
 
+## Prova generale
+
+Le prove manuali elencate sotto si fanno con `docs/REHEARSAL.md`. Gli script `rehearsal-load.ps1` (carico via
+HTTPS con 20 camerieri e tempo dall'ordine alla cassa) e `check-network.ps1` (indirizzo, porta, certificato,
+firewall) sono provati a mano su un database temporaneo; non girano nella CI.
+
 ## Cosa non è coperto da un test automatico
 
 - Telefoni, monitor, suono e schermo intero reali: prova generale (milestone 8).

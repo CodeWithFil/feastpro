@@ -12,7 +12,7 @@ Servono un certificato HTTPS in un file `.p12` (fuori dal repository) e le varia
 (`FESTPRO_SSL_KEYSTORE`, `FESTPRO_SSL_KEYSTORE_PASSWORD`, `FESTPRO_DB_PASSWORD`, opzionale `FESTPRO_PORT`).
 Poi `./mvnw package -DskipTests` e `./scripts/start.ps1`. Backup e ripristino: `scripts/backup.ps1`,
 `scripts/restore.ps1`, `scripts/install-backup-task.ps1`. Dettagli nel manuale.
-I criteri di accettazione e come sono verificati: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+I criteri di accettazione e come sono verificati: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). La prova generale: [docs/REHEARSAL.md](docs/REHEARSAL.md).
 
 ## Requisiti di sviluppo
 JDK 21, Docker Desktop, Git.

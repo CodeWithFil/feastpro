@@ -16,3 +16,5 @@ Thumbs.db
 certs/
 *.p12
 *.pfx
+
+rehearsal/

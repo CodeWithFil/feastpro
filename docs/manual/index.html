@@ -23,6 +23,7 @@
     <a href="#avvio">Avvio e arresto</a>
     <a href="#produzione">Produzione e HTTPS</a>
     <a href="#backup">Backup</a>
+    <a href="#prova">Prova generale</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
   </nav>
@@ -378,6 +379,25 @@
     </ol>
     <p>Prova il ripristino prima del festival, su un computer qualsiasi: un backup mai ripristinato non
       è una garanzia.</p>
+  </section>
+
+  <section id="prova">
+    <h2>Prova generale</h2>
+    <p>Prima del festival conviene provare tutto con le persone e i dispositivi veri. La lista completa, ruolo per
+      ruolo, sta in <code>docs/REHEARSAL.md</code>. Qui gli strumenti, da lanciare dalla cartella del progetto:</p>
+    <ul>
+      <li><code>./scripts/check-network.ps1</code> dal PC di cassa: mostra gli indirizzi da scrivere sul telefono,
+        se la porta risponde, quando scade il certificato e se il firewall lascia passare la porta. Il controllo
+        del firewall chiede una PowerShell da amministratore.</li>
+      <li><code>./scripts/rehearsal-seed.ps1</code> prepara un festival «Prova generale» con 60 tavoli, un menù, 20
+        camerieri, una cassa e le due postazioni, e scrive le credenziali in <code>rehearsal/credentials.txt</code>
+        (il file resta sul tuo computer e Git lo ignora). Se esiste già un festival, parte solo con
+        <code>-BackupDone</code>: la prova attiva il festival di prova, quindi fai prima un backup.</li>
+      <li><code>./scripts/rehearsal-load.ps1</code> manda 20 camerieri insieme, con un invio ripetuto per tavolo, e
+        misura quanto ci mette un ordine ad arrivare alla cassa. Deve restare sotto i 2 secondi e non dare errori
+        né doppioni.</li>
+    </ul>
+    <p>A fine prova ripristina il backup fatto all'inizio, così i dati di prova spariscono.</p>
   </section>
 
   <section id="avvio">
