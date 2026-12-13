@@ -19,7 +19,10 @@
     <a href="#reparti">Cucina e bar</a>
     <a href="#cassa">La cassa</a>
     <a href="#pdf">Il conto in PDF</a>
+    <a href="#report">Riepilogo e report</a>
     <a href="#avvio">Avvio e arresto</a>
+    <a href="#produzione">Produzione e HTTPS</a>
+    <a href="#backup">Backup</a>
     <a href="#test">Test</a>
     <a href="#problemi">Se qualcosa non va</a>
   </nav>
@@ -32,7 +35,10 @@
       preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. I camerieri
       aprono i tavoli e mandano gli ordini dal telefono, e cucina e bar li vedono subito sulla
       propria schermata. La cassa segue i conti, storna le righe, segna i conti come pagati e fa le
-      vendite al banco. Il conto si apre anche in PDF, nel formato scelto, con un'anteprima in configurazione.</p>
+      vendite al banco. Il conto si apre anche in PDF, nel formato scelto, con un'anteprima in configurazione.
+      A fine serata la cassa ha il riepilogo, e l'admin il report del festival. Per il festival vero
+      ci sono l'avvio con HTTPS e il backup automatico. Resta la prova generale con camerieri, monitor e
+      rete reali.</p>
     <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
       impostazioni da cambiare.</p>
     <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
@@ -306,6 +312,74 @@
       del PDF (DejaVu Sans, licenza libera) sta dentro il programma: non serve internet.</p>
   </section>
 
+  <section id="report">
+    <h2>Riepilogo serata e report</h2>
+    <p>Il riepilogo serve alla cassa a fine serata, il report finale all'admin a festival chiuso. Sono
+      numeri per organizzarsi, non documenti contabili. Contano solo i conti segnati come pagati, e la
+      giornata finisce alle 04:00: un ordine delle 00:30 resta nella serata precedente.</p>
+    <h3>Il riepilogo della serata</h3>
+    <p>Dalla cassa apri <em>Riepilogo serata</em>. Vedi le quantità vendute per prodotto, gli incassi dei
+      conti chiusi e gli storni con il loro motivo. La data è quella di oggi: per un'altra serata scegli il
+      giorno dal calendario. <em>Scarica il CSV</em> salva gli stessi numeri in un file che Excel apre
+      senza altre impostazioni.</p>
+    <h3>Il report del festival</h3>
+    <p>L'admin lo trova nella pagina iniziale, alla voce <em>Report del festival</em>. Mostra gli incassi
+      per giornata, il totale, i prodotti venduti in tutto e per giornata, i totali per reparto e gli
+      storni. Le righe stornate non contano nelle vendite.</p>
+    <p>Gli importi sono divisi in righe, coperti e sconti: il totale è righe più coperti meno sconti. Le
+      quantità vanno alla giornata dell'ordine, gli incassi alla giornata in cui il conto è stato chiuso.
+      Per questo i due totali di una stessa giornata possono non coincidere, quando un conto resta aperto
+      oltre le 04:00.</p>
+  </section>
+
+  <section id="produzione">
+    <h2>Avvio in produzione e HTTPS</h2>
+    <p>In produzione l'app parla solo HTTPS, con un certificato in un file <code>.p12</code>. Senza
+      il file l'app non parte, di proposito: un telefono sul Wi-Fi del festival non deve mandare il PIN
+      in chiaro.</p>
+    <ol>
+      <li>Procurati un certificato valido per il nome con cui i telefoni raggiungeranno il PC di cassa,
+        e salvalo in formato PKCS12 (<code>.p12</code>) in una cartella fuori dal repository, per
+        esempio <code>certs/</code>, che Git ignora. Per una prova in locale basta uno
+        autofirmato: <code>keytool -genkeypair -alias festpro -keyalg RSA -keysize 2048 -validity 30
+        -storetype PKCS12 -keystore certs/festpro.p12 -dname "CN=localhost"</code>. Il browser mostrerà un
+        avviso, che per la prova si può accettare.</li>
+      <li>In <code>.env</code> scrivi <code>FESTPRO_SSL_KEYSTORE</code> (il percorso del file),
+        <code>FESTPRO_SSL_KEYSTORE_PASSWORD</code> (la sua password) e <code>FESTPRO_DB_PASSWORD</code>.
+        La porta è la 443; per cambiarla scrivi <code>FESTPRO_PORT</code>.</li>
+      <li>Costruisci il programma una volta: <pre><code>./mvnw package -DskipTests</code></pre></li>
+      <li>Avvia tutto con lo script, che accende anche il database:
+        <pre><code>./scripts/start.ps1</code></pre>
+        Con <code>-NoDatabase</code> non tocca il database, con <code>-DryRun</code> controlla solo
+        che i valori ci siano e scrive cosa farebbe.</li>
+    </ol>
+    <p>Il log sta in <code>logs/festpro.log</code>. Si divide in file da 10 MB, ne restano 14 giorni e
+      non supera 1 GB in tutto. Il certificato va rinnovato prima del festival.</p>
+  </section>
+
+  <section id="backup">
+    <h2>Backup e ripristino</h2>
+    <p>Il backup è un file compresso con tutto il contenuto del database. Si crea con:</p>
+    <pre><code>./scripts/backup.ps1</code></pre>
+    <p>I file finiscono in <code>backups/</code> (o nella cartella scritta in
+      <code>FESTPRO_BACKUP_DIR</code>). Restano gli ultimi 96 e, per i 30 giorni precedenti, l'ultimo di
+      ogni giorno.</p>
+    <h3>Uno ogni 15 minuti</h3>
+    <p>Per farlo da solo, registra l'attività di Windows (si toglie con <code>-Unregister</code>):</p>
+    <pre><code>./scripts/install-backup-task.ps1</code></pre>
+    <p>Gira con il tuo account, finché sei collegato, e non salva nessuna password. Con
+      <code>-DryRun</code> scrive cosa registrerebbe, senza farlo.</p>
+    <h3>Ripristinare</h3>
+    <ol>
+      <li>Ferma l'app con <kbd>Ctrl</kbd> + <kbd>C</kbd>. Il database deve restare acceso.</li>
+      <li>Scegli il file e lancia: <pre><code>./scripts/restore.ps1 -File backups/festpro-AAAAMMGG-HHMMSS.sql.gz</code></pre>
+        Lo script chiede di scrivere <code>SI</code>: i dati attuali vengono sostituiti.</li>
+      <li>Riavvia l'app e controlla che tavoli, menù e conti siano quelli che ti aspetti.</li>
+    </ol>
+    <p>Prova il ripristino prima del festival, su un computer qualsiasi: un backup mai ripristinato non
+      è una garanzia.</p>
+  </section>
+
   <section id="avvio">
     <h2>Avvio e arresto</h2>
     <p>Prima il database:</p>
@@ -320,6 +394,8 @@
     <p>L'app si ferma con <kbd>Ctrl</kbd> + <kbd>C</kbd>. Il database si ferma così, e i dati
       restano:</p>
     <pre><code>docker compose stop db</code></pre>
+    <p>Questo è l'avvio per provare sul proprio computer. Per il festival si usa lo script con HTTPS
+      descritto in <a href="#produzione">Avvio in produzione</a>.</p>
   </section>
 
   <section id="test">
@@ -329,6 +405,10 @@
     <pre><code>node --test src/test/js</code></pre>
     <p>I test creano un database temporaneo con Docker, quindi non toccano i tuoi dati. La
       prima volta ci mettono di più, perché scaricano l'immagine di MySQL.</p>
+    <p>Tra i test ci sono la prova di carico (20 camerieri, 60 tavoli) e il controllo che nessuna
+      pagina carichi qualcosa da internet. L'elenco dei criteri di accettazione e di come ciascuno è
+      verificato sta in <code>docs/ACCEPTANCE.md</code>. Per la prova a router scollegato: stacca il cavo
+      internet del router, apri l'app da un telefono e fai un ordine di prova.</p>
     <p>Gli stessi test girano su GitHub a ogni pull request e a ogni push su
       <code>main</code>.</p>
   </section>

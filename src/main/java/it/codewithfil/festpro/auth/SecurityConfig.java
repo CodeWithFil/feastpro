@@ -43,6 +43,8 @@ public class SecurityConfig {
                                 "/api/archive/**", "/api/counter-sales", "/api/products/*/availability", "/api/bills/*/pdf")
                         .hasRole("CASHIER")
                         .requestMatchers("/api/bills/*/discount", "/api/bills/*/reopen").hasRole("ADMIN")
+                        .requestMatchers("/api/reports/festival/**").hasRole("ADMIN")
+                        .requestMatchers("/api/reports/**").hasRole("CASHIER")
                         // Anything else under /api is for waiters and above, unless opened explicitly.
                         .requestMatchers("/api/**", "/waiter/**").hasRole("WAITER")
                         .anyRequest().authenticated())

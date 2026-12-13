@@ -62,6 +62,16 @@ class PageController {
         return "cashier/counter";
     }
 
+    @GetMapping("/cashier/summary")
+    String cashierSummary() {
+        return "cashier/summary";
+    }
+
+    @GetMapping("/admin/report")
+    String adminReport() {
+        return "admin/report";
+    }
+
     @GetMapping("/cashier/archive")
     String cashierArchive() {
         return "cashier/archive";

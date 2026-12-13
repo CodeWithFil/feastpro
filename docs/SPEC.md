@@ -119,6 +119,15 @@ Regole di v1 per la cassa:
 - La riapertura vale solo per i conti con tavolo, e solo se il tavolo è libero.
 - L'archivio mostra pagati e annullati di una giornata (04:00-04:00), oggi per impostazione.
 
+Regole di v1 per riepiloghi e report:
+- Contano solo i conti pagati. Le quantità sono quelle delle righe al netto degli storni, al prezzo
+  fissato all'invio, e vanno alla giornata dell'ordine; gli incassi vanno alla giornata di chiusura del conto.
+- Gli storni sono elencati per la giornata in cui sono stati fatti, anche se il conto non è pagato.
+- Il riepilogo serata è per il festival attivo e per una giornata a scelta (oggi per impostazione); il report
+  finale per un festival a scelta.
+- Il CSV usa `;` come separatore, la virgola decimale, UTF-8 con BOM e, davanti a testi che iniziano con
+  `=`, `+`, `-` o `@`, un apice, perché il foglio di calcolo non li legga come formule.
+
 ## Conto in PDF (stampa simulata)
 - Solo su richiesta, dalla cassa. Mai automatico.
 - Contiene: nome del festival, **numero del tavolo** in grande (oppure "Banco"), data e ora,
