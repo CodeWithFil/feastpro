@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: report del festival</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="wide">
+    <p><a th:href="@{/}">Indietro</a></p>
+    <h1>Report del festival</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <label for="festival">Festival</label>
+    <select id="festival"></select>
+    <p class="note">La giornata finisce alle 04:00. Contano solo i conti pagati.</p>
+    <p><a id="csv" href="#">Scarica il CSV</a></p>
+    <div id="report"></div>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/report-tables.js}"></script>
+<script th:src="@{/js/report.js}"></script>
+</body>
+</html>

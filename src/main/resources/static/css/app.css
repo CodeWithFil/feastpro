@@ -524,3 +524,21 @@ ul.plain {
 .total {
     font-size: 1.4rem;
 }
+
+/* Reports */
+table.report {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.report th,
+table.report td {
+    padding: 0.35rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--soft-line);
+}
+
+table.report .num {
+    text-align: right;
+    white-space: nowrap;
+}

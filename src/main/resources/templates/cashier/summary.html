@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>FestPro: riepilogo serata</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="wide">
+    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
+    <h1>Riepilogo serata</h1>
+    <p id="message" class="notice" role="alert" hidden></p>
+    <label for="day">Giornata (vuoto: oggi)</label>
+    <input id="day" type="date">
+    <p class="note">La giornata finisce alle 04:00. È un riepilogo organizzativo, non contabile.</p>
+    <p><a id="csv" href="#">Scarica il CSV</a></p>
+    <div id="report"></div>
+</main>
+<script th:src="@{/js/api.js}"></script>
+<script th:src="@{/js/money.js}"></script>
+<script th:src="@{/js/ui.js}"></script>
+<script th:src="@{/js/report-tables.js}"></script>
+<script th:src="@{/js/summary.js}"></script>
+</body>
+</html>
