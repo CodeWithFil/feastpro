@@ -24,6 +24,9 @@ Ognuna finisce con test verdi, una prova manuale e un commit.
 | 6 | Conto in PDF, formati carta, anteprima | PDF corretto in tutti i formati |
 | 7 | Riepilogo serata, report finale, CSV, backup, HTTPS | criteri di accettazione tutti spuntati |
 | 8 | Prova generale con camerieri, monitor e rete reale | nessun problema bloccante |
+| 9 | Errori in console: riprodurli, spiegarli, correggerli | avvio e uso senza ERROR nei log |
+| 10 | Interfaccia migliorata (telefono, cassa, reparti), testi in italiano | prova a vista su 360 px e su monitor |
+| 11 | Distribuzione: PC in sagra (A) e istanza sul server dell'azienda (C), versione 1.0.0, consegna | installazione da pacchetto su una macchina pulita |
 
 ## Primo prompt per Claude Code
 > Leggi CLAUDE.md e la cartella docs. Non scrivere ancora codice. Usa la skill di brainstorming
