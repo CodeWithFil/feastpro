@@ -11,3 +11,12 @@ server:
       cookie:
         # Plain HTTP only while developing, so that a phone on the LAN can log in.
         secure: false
+logging:
+  # The log also goes to a file, so that errors are still there after the terminal is closed.
+  file:
+    name: logs/festpro.log
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 7
+      total-size-cap: 200MB

@@ -19,3 +19,7 @@ server:
         http-only: true
         secure: true
         same-site: strict
+logging:
+  level:
+    # A browser that leaves a page while the answer is being written would otherwise leave a warning per tab.
+    org.springframework.boot.webmvc.autoconfigure.ProblemDetailsExceptionHandler: ERROR
