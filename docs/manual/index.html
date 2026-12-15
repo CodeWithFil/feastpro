@@ -411,6 +411,9 @@
     <pre><code>curl.exe -i http://localhost:8080/api/me</code></pre>
     <p>La prima riga della risposta deve contenere <code>401</code>: senza login non si vede
       nulla. Nel browser, <code>http://localhost:8080/</code> porta alla pagina di accesso.</p>
+    <p>Il log dell'app va anche nel file <code>logs/festpro.log</code> (si divide a 10 MB, ne restano 7
+      giorni), così gli errori si leggono anche dopo aver chiuso il terminale. Se qualcosa non torna,
+      cerca le righe con <code>ERROR</code>.</p>
     <p>L'app si ferma con <kbd>Ctrl</kbd> + <kbd>C</kbd>. Il database si ferma così, e i dati
       restano:</p>
     <pre><code>docker compose stop db</code></pre>
