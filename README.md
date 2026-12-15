@@ -33,3 +33,8 @@ acceso). Maven usa il JDK indicato da `JAVA_HOME`, che deve essere il 21.
 Per il primo accesso scrivi in `.env` anche `FESTPRO_ADMIN_USERNAME` e `FESTPRO_ADMIN_PASSWORD`
 (almeno 8 caratteri): servono solo finché non esiste un admin, che alla prima entrata deve cambiare
 la password. Senza login l'app risponde `401` alle API e rimanda alla pagina di accesso.
+
+## Versione 1.0.0 e installazione
+`scripts/package.ps1` costruisce `dist/festpro-1.0.0.zip` (jar, Dockerfile, compose, script, manuale). Due modi
+di installarlo, PC in sagra o istanza sul server, descritti in `docs/DEPLOY.md`. Per chi riceve il progetto:
+`docs/HANDOVER.md`. Licenze di terze parti: `THIRD_PARTY_NOTICES.md`.

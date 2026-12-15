@@ -1,0 +1,17 @@
+# Hosted: one instance per festival on a server, behind a reverse proxy that holds the certificate and
+# speaks HTTPS to the devices. The app itself listens on plain HTTP inside the private network, so the
+# proxy is the only way in. The database comes from the environment (the compose file sets it).
+spring:
+  datasource:
+    url: jdbc:mysql://${FESTPRO_DB_HOST:db}:${FESTPRO_DB_PORT:3306}/festpro?connectionTimeZone=UTC
+    username: ${FESTPRO_DB_USER:festpro}
+    password: ${FESTPRO_DB_PASSWORD}
+server:
+  port: ${FESTPRO_PORT:8080}
+  # Trust X-Forwarded-For and X-Forwarded-Proto from the proxy: without it every device would look like the
+  # proxy, and five wrong PINs from one phone would slow down all the others.
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: true

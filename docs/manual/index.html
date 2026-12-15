@@ -22,6 +22,7 @@
     <a href="#report">Riepilogo e report</a>
     <a href="#avvio">Avvio e arresto</a>
     <a href="#produzione">Produzione e HTTPS</a>
+    <a href="#ospitata">Istanza sul server</a>
     <a href="#backup">Backup</a>
     <a href="#prova">Prova generale</a>
     <a href="#test">Test</a>
@@ -32,19 +33,15 @@
 <main>
   <section id="stato">
     <h2>A che punto è</h2>
-    <p class="note">FestPro non si può ancora usare in un festival. Oggi ci sono l'accesso e la
-      preparazione: l'admin gestisce gli utenti e prepara festival, tavoli e menù. I camerieri
-      aprono i tavoli e mandano gli ordini dal telefono, e cucina e bar li vedono subito sulla
-      propria schermata. La cassa segue i conti, storna le righe, segna i conti come pagati e fa le
-      vendite al banco. Il conto si apre anche in PDF, nel formato scelto, con un'anteprima in configurazione.
-      A fine serata la cassa ha il riepilogo, e l'admin il report del festival. Per il festival vero
-      ci sono l'avvio con HTTPS e il backup automatico. Resta la prova generale con camerieri, monitor e
-      rete reali.</p>
+    <p class="note">FestPro 1.0.0 è completo: l'admin prepara utenti, festival, tavoli e menù; i camerieri
+      ordinano dal telefono; cucina e bar seguono le schede sul proprio schermo; la cassa chiude i conti,
+      fa le vendite al banco e stampa il conto in PDF; a fine serata ci sono il riepilogo e il report.
+      Si installa in due modi: sul PC di cassa della sagra, che funziona anche senza internet, oppure come
+      istanza sul server dell'azienda, una per festival. Prima di un festival vero si fa la prova generale.</p>
     <p>Le pagine dell'app seguono il tema chiaro o scuro del telefono o del computer, senza
       impostazioni da cambiare.</p>
-    <p>Il manuale serve a chi deve avviare il progetto sul proprio computer e a chi prepara gli
-      utenti. Le istruzioni per camerieri, cassa, cucina e bar si aggiungeranno insieme alle
-      funzioni.</p>
+    <p>Il manuale serve a chi installa il programma, a chi prepara gli utenti e a chi lo usa durante il
+      festival: camerieri, cassa, cucina e bar.</p>
   </section>
 
   <section id="preparazione">
@@ -363,6 +360,27 @@
     </ol>
     <p>Il log sta in <code>logs/festpro.log</code>. Si divide in file da 10 MB, ne restano 14 giorni e
       non supera 1 GB in tutto. Il certificato va rinnovato prima del festival.</p>
+  </section>
+
+  <section id="ospitata">
+    <h2>Istanza sul server dell'azienda</h2>
+    <p>Oltre al PC in sagra, FestPro gira come istanza ospitata: una per festival, su un server con Docker,
+      dietro un proxy inverso che tiene il certificato. Serve internet a tutti i telefoni e i monitor: tieni
+      una connessione di scorta, per esempio un router 4G. La procedura completa, con gli esempi per Caddy e
+      nginx, sta in <code>docs/DEPLOY.md</code> nel pacchetto. In breve:</p>
+    <ol>
+      <li>Una cartella per festival, con <code>.env</code> copiato da <code>.env.example</code>: password del
+        database, primo responsabile, nome dell'istanza (<code>COMPOSE_PROJECT_NAME</code>) e porta locale
+        (<code>FESTPRO_HTTP_PORT</code>), diversi per ogni istanza.</li>
+      <li><code>docker compose -f compose.hosted.yaml up -d --build</code> avvia app e database. Il database
+        non è raggiungibile da fuori.</li>
+      <li>Il proxy inoltra a <code>127.0.0.1</code> sulla porta scelta, passa <code>X-Forwarded-For</code> e
+        <code>X-Forwarded-Proto</code>, non trattiene <code>/api/stream</code> e lascia aperte le connessioni
+        lunghe.</li>
+      <li><code>scripts/backup.sh</code> ogni 15 minuti con cron; <code>scripts/restore.sh</code> per
+        ripristinare (chiede conferma). Copia i backup fuori dal server ogni giorno.</li>
+    </ol>
+    <p>Per aggiornare: backup, nuovo <code>festpro.jar</code>, poi di nuovo il comando <code>up</code>.</p>
   </section>
 
   <section id="backup">

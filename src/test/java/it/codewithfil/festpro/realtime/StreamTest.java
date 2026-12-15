@@ -53,4 +53,12 @@ class StreamTest extends AdminApiTest {
         // The container dispatches the finished request again; that dispatch must not trip the access check.
         mvc.perform(asyncDispatch(started)).andExpect(status().isOk());
     }
+
+    @Test
+    void stream_tellsProxiesNotToBuffer() throws Exception {
+        call(GET, "/api/stream", waiter, null)
+                .andExpect(request().asyncStarted())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("X-Accel-Buffering", "no"));
+    }
 }
