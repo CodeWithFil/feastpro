@@ -1,0 +1,53 @@
+# One FestPro instance for one festival, to run on a server behind a reverse proxy (see docs/DEPLOY.md).
+# Several festivals on the same server: one folder each, each with its own .env, a different
+# COMPOSE_PROJECT_NAME and a different FESTPRO_HTTP_PORT.
+name: ${COMPOSE_PROJECT_NAME:-festpro}
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: festpro
+      MYSQL_USER: festpro
+      MYSQL_PASSWORD: ${FESTPRO_DB_PASSWORD:?FESTPRO_DB_PASSWORD missing, copy .env.example to .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    # No published port: only the app, on the private compose network, reaches the database.
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: hosted
+      FESTPRO_DB_PASSWORD: ${FESTPRO_DB_PASSWORD}
+      FESTPRO_ADMIN_USERNAME: ${FESTPRO_ADMIN_USERNAME:-}
+      FESTPRO_ADMIN_PASSWORD: ${FESTPRO_ADMIN_PASSWORD:-}
+      TZ: Europe/Rome
+    ports:
+      # The proxy on this host reaches the app here; nothing else on the network does.
+      - "127.0.0.1:${FESTPRO_HTTP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      retries: 12
+      start_period: 40s
+    logging: *logs
+
+volumes:
+  db-data:

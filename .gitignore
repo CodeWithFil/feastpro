@@ -18,3 +18,5 @@ certs/
 *.pfx
 
 rehearsal/
+
+dist/
