@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: waiter('pending')}"></div>
 <main>
-    <p><a th:href="@{/waiter}">Tutti i tavoli</a></p>
     <h1>Da consegnare</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: l'elenco potrebbe non essere aggiornato.</p>

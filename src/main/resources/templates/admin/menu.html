@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: admin('menu')}"></div>
 <main>
-    <p><a th:href="@{/}">Indietro</a></p>
     <h1>Menù</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <p id="no-festival" class="notice" hidden>Non c’è un festival attivo. <a th:href="@{/admin/festival}">Creane o attivane uno</a>.</p>

@@ -48,13 +48,8 @@ class StationPageTest extends AdminApiTest {
 
     @Test
     void home_showsStationLinks() throws Exception {
-        mvc.perform(get("/").session(station))
-                .andExpect(content().string(Matchers.containsString("href=\"/station/kitchen\"")))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("href=\"/station/bar\""))));
         mvc.perform(get("/").session(admin))
                 .andExpect(content().string(Matchers.containsString("href=\"/station/kitchen\"")))
                 .andExpect(content().string(Matchers.containsString("href=\"/station/bar\"")));
-        mvc.perform(get("/").session(waiter))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("/station/"))));
     }
 }

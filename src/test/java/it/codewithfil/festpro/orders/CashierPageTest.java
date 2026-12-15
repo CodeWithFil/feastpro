@@ -55,10 +55,7 @@ class CashierPageTest extends AdminApiTest {
     }
 
     @Test
-    void home_showsCashierLinkToCashierAndAdminOnly() throws Exception {
-        mvc.perform(get("/").session(cashier)).andExpect(content().string(Matchers.containsString("href=\"/cashier\"")));
+    void home_adminMenuLinksToTheCashDesk() throws Exception {
         mvc.perform(get("/").session(admin)).andExpect(content().string(Matchers.containsString("href=\"/cashier\"")));
-        mvc.perform(get("/").session(waiter))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("href=\"/cashier\""))));
     }
 }

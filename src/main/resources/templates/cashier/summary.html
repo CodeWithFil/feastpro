@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: cashier('summary')}"></div>
 <main class="wide">
-    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
     <h1>Riepilogo serata</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <label for="day">Giornata (vuoto: oggi)</label>

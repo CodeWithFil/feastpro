@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: waiter('tables')}"></div>
 <main th:attr="data-bill-id=${billId}">
-    <p><a th:href="@{/waiter}">Tutti i tavoli</a></p>
     <h1 id="title">Tavolo</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: il conto potrebbe non essere aggiornato.</p>
@@ -18,25 +18,24 @@
 
     <div id="content" hidden>
         <section class="card">
-            <p id="state"></p>
-            <p>Coperti: <strong id="covers"></strong></p>
-            <p>Totale: <strong id="total"></strong></p>
-            <div class="row-actions">
-                <button type="button" id="more-covers" class="secondary">Un coperto in più</button>
-                <button type="button" id="request" class="secondary">Chiedi il conto alla cassa</button>
-                <button type="button" id="move" class="secondary">Sposta</button>
-                <button type="button" id="cancel" class="secondary" hidden>Annulla il tavolo</button>
-            </div>
+            <p class="summary"><strong id="state"></strong> <span>Coperti: <strong id="covers"></strong></span> <span>Totale: <strong id="total"></strong></span></p>
+            <button type="button" id="request" class="secondary">Chiedi il conto alla cassa</button>
+            <details id="more" class="more">
+                <summary>Altro</summary>
+                <div class="row-actions">
+                    <button type="button" id="more-covers" class="secondary">Un coperto in più</button>
+                    <button type="button" id="move" class="secondary">Sposta su un altro tavolo</button>
+                    <button type="button" id="cancel" class="secondary" hidden>Annulla il tavolo</button>
+                </div>
+            </details>
         </section>
-
-        <h2>Già inviato</h2>
-        <div id="orders"></div>
-
         <h2>Nuovo ordine</h2>
         <p id="draft-state" class="notice" hidden></p>
+        <nav id="categories" class="chips" aria-label="Categorie del menù"></nav>
         <div id="menu"></div>
+        <h2>Già inviato</h2>
+        <div id="orders"></div>
     </div>
-
     <div id="sendbar" class="sendbar" hidden>
         <button type="button" id="discard" class="secondary">Scarta</button>
         <button type="button" id="send">Invia l'ordine</button>

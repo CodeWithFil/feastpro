@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: admin('festival')}"></div>
 <main>
-    <p><a th:href="@{/}">Indietro</a></p>
     <h1>Festival</h1>
     <p id="message" class="notice" role="alert" hidden></p>
 

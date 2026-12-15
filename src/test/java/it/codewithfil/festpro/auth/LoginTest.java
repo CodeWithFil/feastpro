@@ -71,7 +71,7 @@ class LoginTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("mario"))
                 .andExpect(jsonPath("$.role").value("WAITER"));
-        mvc.perform(get("/").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/").session(session)).andExpect(redirectedUrl("/waiter"));
     }
 
     @Test

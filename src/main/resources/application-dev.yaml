@@ -5,6 +5,8 @@ spring:
     url: jdbc:mysql://127.0.0.1:${FESTPRO_DB_PORT:3306}/festpro?connectionTimeZone=UTC
     username: festpro
     password: ${FESTPRO_DB_PASSWORD}
+  thymeleaf:
+    cache: false
 server:
   servlet:
     session:

@@ -4,10 +4,11 @@ const stale = document.getElementById('stale');
 let loading = false;
 
 function tableButton(table) {
-    const label = el('span', 'Tavolo ' + table.number, 'table-number');
-    const state = el('span', STATE_TEXT[table.state] + (table.covers ? ', ' + table.covers + ' coperti' : ''));
+    const label = el('span', String(table.number), 'table-number');
+    const state = el('span', STATE_TEXT[table.state] + (table.covers ? ', ' + table.covers + ' coperti' : ''), 'table-state');
     const box = el('button', undefined, 'table table-' + table.state.toLowerCase());
     box.type = 'button';
+    box.setAttribute('aria-label', 'Tavolo ' + table.number + ', ' + state.textContent);
     box.append(label, state);
     box.addEventListener('click', () => {
         if (table.billId) {
@@ -70,7 +71,6 @@ async function load() {
 }
 
 document.getElementById('open-cancel').addEventListener('click', () => dialog.close());
-document.getElementById('refresh').addEventListener('click', () => run(load));
 // The server says when a bill changed; the map then reads again. A dropped connection shows the warning.
 openStream({
     onState: connected => { if (connected) { stale.hidden = true; } else { stale.hidden = false; } },

@@ -124,23 +124,20 @@ class PageController {
         return "change-password";
     }
 
+    /** Everyone but the admin lands straight on their own page; the admin gets the menu of the whole app. */
     @GetMapping("/")
     String home(@AuthenticationPrincipal AppPrincipal user, Model model) {
-        model.addAttribute("username", user.username());
-        model.addAttribute("isAdmin", user.role() == Role.ADMIN);
-        model.addAttribute("isWaiter", user.role() != Role.STATION);
-        model.addAttribute("isCashier", user.role() == Role.CASHIER || user.role() == Role.ADMIN);
-        model.addAttribute("stations", switch (user.role()) {
-            case STATION -> List.of(link(user.department()));
-            case ADMIN -> List.of(link(Department.KITCHEN), link(Department.BAR));
-            default -> List.<StationLink>of();
-        });
-        model.addAttribute("roleName", switch (user.role()) {
-            case WAITER -> "cameriere";
-            case CASHIER -> "cassa";
-            case ADMIN -> "responsabile";
-            case STATION -> user.department() == Department.KITCHEN ? "postazione cucina" : "postazione bar";
-        });
-        return "home";
+        switch (user.role()) {
+            case WAITER:
+                return "redirect:/waiter";
+            case CASHIER:
+                return "redirect:/cashier";
+            case STATION:
+                return "redirect:" + link(user.department()).path();
+            default:
+                model.addAttribute("username", user.username());
+                model.addAttribute("stations", List.of(link(Department.KITCHEN), link(Department.BAR)));
+                return "home";
+        }
     }
 }

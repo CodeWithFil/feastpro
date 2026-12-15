@@ -87,8 +87,14 @@ function productRow(product) {
 }
 
 function renderMenu() {
+    document.getElementById('categories').replaceChildren(...menu.map(category => {
+        const chip = el('a', category.name);
+        chip.href = '#category-' + category.id;
+        return chip;
+    }));
     document.getElementById('menu').replaceChildren(...menu.map(category => {
         const section = el('section', undefined, 'card');
+        section.id = 'category-' + category.id;
         section.appendChild(el('h3', category.name));
         section.replaceChildren(section.firstChild, ...category.products.map(productRow));
         return section;
