@@ -81,12 +81,12 @@
 
     <h3>Chi può fare cosa</h3>
     <table>
-      <thead><tr><th>Ruolo</th><th>Come entra</th><th>Per ora vede</th></tr></thead>
+      <thead><tr><th>Ruolo</th><th>Come entra</th><th>Dopo il login arriva su</th></tr></thead>
       <tbody>
-        <tr><td>Cameriere</td><td>nome utente e PIN di 6 cifre</td><td>la pagina di benvenuto</td></tr>
-        <tr><td>Cassa</td><td>nome utente e password</td><td>la pagina di benvenuto</td></tr>
-        <tr><td>Postazione (cucina o bar)</td><td>nome utente e password</td><td>la pagina di benvenuto</td></tr>
-        <tr><td>Responsabile (admin)</td><td>nome utente e password</td><td>benvenuto e gestione utenti</td></tr>
+        <tr><td>Cameriere</td><td>nome utente e PIN di 6 cifre</td><td>la mappa dei tavoli</td></tr>
+        <tr><td>Cassa</td><td>nome utente e password</td><td>i conti aperti</td></tr>
+        <tr><td>Postazione (cucina o bar)</td><td>nome utente e password</td><td>la propria schermata</td></tr>
+        <tr><td>Responsabile (admin)</td><td>nome utente e password</td><td>un menù con configurazione, cassa, telefono e schermate</td></tr>
       </tbody>
     </table>
     <p>La cassa può fare tutto ciò che fa il cameriere, e l'admin tutto ciò che fa la cassa.
@@ -167,12 +167,13 @@
   <section id="telefono">
     <h2>Il telefono del cameriere</h2>
     <p>Serve un festival attivo con tavoli e menù (vedi sopra). Il cameriere entra con nome e PIN
-      e tocca <em>Tavoli e ordini</em>.</p>
+      e arriva subito sulla mappa dei tavoli. In basso una barra fissa porta a <em>Tavoli</em> e
+      <em>Da consegnare</em>, ed <em>Esci</em> chiude la sessione.</p>
 
     <h3>La mappa dei tavoli</h3>
     <p>I tavoli sono divisi per zona. Ognuno dice se è libero, occupato o in conto: lo stato è
       scritto, non solo colorato. La mappa si aggiorna da sola, appena qualcuno apre un tavolo o cambia
-      un conto. Con <em>Aggiorna</em> la rileggi a mano. Se il server non risponde compare un avviso rosso: l'elenco potrebbe
+      un conto. Se il server non risponde compare un avviso rosso: l'elenco potrebbe
       essere vecchio.</p>
 
     <h3>Aprire un tavolo e ordinare</h3>
@@ -197,8 +198,12 @@
     <ul>
       <li><em>Chiedi il conto alla cassa</em>: la cassa lo vedrà. Se il tavolo ordina ancora,
         il conto torna aperto.</li>
+    </ul>
+    <p>I comandi che servono di rado stanno sotto <em>Altro</em>. Il menù ha le categorie in alto:
+      toccane una per saltare ai suoi piatti.</p>
+    <ul>
       <li><em>Un coperto in più</em>: i coperti si possono solo aumentare. Ridurli spetta alla cassa.</li>
-      <li><em>Sposta</em>: porta il conto su un tavolo libero.</li>
+      <li><em>Sposta su un altro tavolo</em>: porta il conto su un tavolo libero.</li>
       <li><em>Annulla il tavolo</em>: solo se non ci sono ordini. Con degli ordini serve lo storno
         della cassa, che arriva con una prossima tappa.</li>
     </ul>
@@ -238,13 +243,14 @@
   <section id="cassa">
     <h2>La cassa</h2>
     <p>La cassa usa un utente di tipo cassa (o l'admin, che può fare tutto): entra dal computer e
-      apre <em>Cassa</em> dalla pagina iniziale. Qui il pagamento resta fuori dal programma: FestPro
+      arriva subito sui conti aperti. In alto una barra porta a <em>Conti</em>, <em>Banco</em>,
+      <em>Archivio</em>, <em>Riepilogo</em>, <em>Esauriti</em> e <em>Tavoli</em>. Qui il pagamento resta fuori dal programma: FestPro
       segna solo che il conto è pagato. Non ci sono metodi di pagamento, resto o cassetto, e il
       conto non ha valore fiscale.</p>
 
     <h3>I conti aperti</h3>
     <p>La prima pagina elenca i tavoli con un conto aperto, senza ricaricare. Quelli che hanno
-      chiesto il conto stanno in cima, con il bordo doppio. Ogni riquadro mostra coperti, totale,
+      chiesto il conto sono evidenziati in giallo. Ogni riquadro mostra coperti, totale,
       quante schede non sono ancora state consegnate e l'ora dell'ultimo ordine. Se la connessione
       cade compare una striscia rossa: l'elenco potrebbe non essere aggiornato.</p>
 
@@ -254,7 +260,8 @@
       <em>Storna</em> toglie una riga, o solo una parte (per esempio 1 di 3), e chiede sempre il
       motivo. La riga stornata resta visibile, barrata, anche sulla schermata di cucina e bar; se
       sono stornate tutte le righe, la scheda sparisce dalla coda. Se tutte le righe sono
-      stornate, <em>Annulla il conto</em> libera il tavolo.</p>
+      stornate, <em>Annulla il conto</em> libera il tavolo. Il pulsante grande è <em>Segna come pagato</em>;
+      i comandi sui coperti e l'annullamento stanno sotto <em>Altro</em>.</p>
     <p>Lo sconto lo imposta solo l'admin, come importo in euro, da zero fino al totale delle righe e
       dei coperti. Non si può stornare una riga se poi lo sconto supererebbe il totale: riducilo
       prima.</p>

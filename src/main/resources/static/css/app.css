@@ -764,3 +764,75 @@ ul.plain a {
     font-weight: 600;
     color: var(--accent);
 }
+
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.5rem;
+}
+
+dialog {
+    width: min(22rem, 92vw);
+}
+
+dialog::backdrop {
+    background: rgb(0 0 0 / 0.55);
+}
+
+dialog .covers {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+dialog .covers button {
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+}
+
+/* Product rows on the phone: name and price on the left, quantity on the right. */
+.product {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+}
+
+.product > input {
+    flex-basis: 100%;
+}
+
+.qty {
+    gap: 0.5rem;
+}
+
+.qty button {
+    width: 3.25rem;
+    margin: 0;
+}
+
+.product > div:first-child {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.product .qty {
+    flex: none;
+}
+
+/* The one thing the cash desk does all night: mark a bill as paid. */
+.pay-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.pay-row button {
+    margin: 0;
+}
+
+.pay-row button.pay {
+    flex: 1 1 14rem;
+    min-height: 4rem;
+    font-size: 1.35rem;
+}

@@ -18,9 +18,7 @@
 
     <div id="content" hidden>
         <section class="card">
-            <p id="state"></p>
-            <p>Coperti: <strong id="covers"></strong></p>
-            <p>Totale: <strong id="total"></strong></p>
+            <p class="summary"><strong id="state"></strong> <span>Coperti: <strong id="covers"></strong></span> <span>Totale: <strong id="total"></strong></span></p>
             <button type="button" id="request" class="secondary">Chiedi il conto alla cassa</button>
             <details id="more" class="more">
                 <summary>Altro</summary>
@@ -31,16 +29,13 @@
                 </div>
             </details>
         </section>
-
-        <h2>Già inviato</h2>
-        <div id="orders"></div>
-
         <h2>Nuovo ordine</h2>
         <p id="draft-state" class="notice" hidden></p>
         <nav id="categories" class="chips" aria-label="Categorie del menù"></nav>
         <div id="menu"></div>
+        <h2>Già inviato</h2>
+        <div id="orders"></div>
     </div>
-
     <div id="sendbar" class="sendbar" hidden>
         <button type="button" id="discard" class="secondary">Scarta</button>
         <button type="button" id="send">Invia l'ordine</button>

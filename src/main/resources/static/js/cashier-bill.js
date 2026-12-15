@@ -42,19 +42,24 @@ function renderOrders() {
 }
 
 function renderActions() {
-    const actions = [];
+    const main = [];
+    const rare = [];
     if (isWorking()) {
-        actions.push(button('Segna come pagato', () => run(closeBill)));
-        actions.push(button('Un coperto in meno', () => run(() => changeCovers(bill.covers - 1)), true));
-        actions.push(button('Un coperto in più', () => run(() => changeCovers(bill.covers + 1)), true));
+        const pay = button('Segna come pagato', () => run(closeBill));
+        pay.classList.add('pay');
+        main.push(pay);
+        rare.push(button('Un coperto in meno', () => run(() => changeCovers(bill.covers - 1)), true));
+        rare.push(button('Un coperto in più', () => run(() => changeCovers(bill.covers + 1)), true));
         if (allVoided()) {
-            actions.push(button('Annulla il conto', () => run(cancelBill), true));
+            rare.push(button('Annulla il conto', () => run(cancelBill), true));
         }
     } else if (bill.status === 'PAID' && bill.tableId != null && isAdmin) {
-        actions.push(button('Riapri il conto', () => run(reopenBill), true));
+        main.push(button('Riapri il conto', () => run(reopenBill), true));
     }
-    actions.push(button('Conto PDF', () => openPdf('/api/bills/' + billId + '/pdf'), true));
-    document.getElementById('actions').replaceChildren(...actions);
+    main.push(button('Conto PDF', () => openPdf('/api/bills/' + billId + '/pdf'), true));
+    document.getElementById('actions').replaceChildren(...main);
+    document.getElementById('rare-actions').replaceChildren(...rare);
+    document.getElementById('more').hidden = rare.length === 0;
 }
 
 function render() {
