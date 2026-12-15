@@ -7,22 +7,28 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<main class="narrow">
+<main>
     <h1>Ciao, <span th:text="${username}">nome</span></h1>
-    <p>Sei entrato come <strong th:text="${roleName}">ruolo</strong>.</p>
-    <p>Tavoli, ordini e conti arriveranno con le prossime versioni.</p>
-    <p th:if="${isWaiter}"><a href="/waiter" th:href="@{/waiter}">Tavoli e ordini</a></p>
-    <p th:if="${isCashier}"><a href="/cashier" th:href="@{/cashier}">Cassa</a></p>
-    <ul th:if="${!stations.isEmpty()}">
-        <li th:each="station : ${stations}"><a href="/station/kitchen" th:href="@{${station.path}}" th:text="'Schermata ' + ${station.title}">Schermata</a></li>
-    </ul>
-    <ul th:if="${isAdmin}">
-        <li><a href="/admin/festival" th:href="@{/admin/festival}">Festival</a></li>
-        <li><a href="/admin/tables" th:href="@{/admin/tables}">Zone e tavoli</a></li>
-        <li><a href="/admin/menu" th:href="@{/admin/menu}">Menù</a></li>
-        <li><a href="/admin/report" th:href="@{/admin/report}">Report del festival</a></li>
-        <li><a href="/admin/users" th:href="@{/admin/users}">Utenti</a></li>
-    </ul>
+    <div class="home-grid">
+        <section class="card">
+            <h2>Configurazione</h2>
+            <ul class="plain">
+                <li><a href="/admin/festival" th:href="@{/admin/festival}">Festival</a></li>
+                <li><a href="/admin/tables" th:href="@{/admin/tables}">Zone e tavoli</a></li>
+                <li><a href="/admin/menu" th:href="@{/admin/menu}">Menù</a></li>
+                <li><a href="/admin/users" th:href="@{/admin/users}">Utenti</a></li>
+                <li><a href="/admin/report" th:href="@{/admin/report}">Report del festival</a></li>
+            </ul>
+        </section>
+        <section class="card">
+            <h2>Servizio</h2>
+            <ul class="plain">
+                <li><a href="/cashier" th:href="@{/cashier}">Cassa</a></li>
+                <li><a href="/waiter" th:href="@{/waiter}">Tavoli e ordini (telefono)</a></li>
+                <li th:each="station : ${stations}"><a href="/station/kitchen" th:href="@{${station.path}}" th:text="'Schermata ' + ${station.title}">Schermata</a></li>
+            </ul>
+        </section>
+    </div>
     <form method="post" th:action="@{/logout}">
         <button type="submit" class="secondary">Esci</button>
     </form>

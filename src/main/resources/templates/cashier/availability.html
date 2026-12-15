@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: cashier('availability')}"></div>
 <main>
-    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
     <h1>Prodotti esauriti</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <div id="menu"></div>

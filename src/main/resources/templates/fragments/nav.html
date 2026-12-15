@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Phone bar, fixed at the bottom. Cashier and admin also reach the phone pages, so they get a way back. -->
+<nav th:fragment="waiter(active)" class="tabbar" data-nav="waiter" aria-label="Menu">
+    <a th:href="@{/waiter}" th:classappend="${active == 'tables'} ? 'current'">Tavoli</a>
+    <a th:href="@{/waiter/pending}" th:classappend="${active == 'pending'} ? 'current'">Da consegnare</a>
+    <a th:if="${viewerRole == 'CASHIER' or viewerRole == 'ADMIN'}" th:href="@{/cashier}">Cassa</a>
+    <form th:action="@{/logout}" method="post"><button type="submit" class="bar-button">Esci</button></form>
+</nav>
+
+<nav th:fragment="cashier(active)" class="topbar" data-nav="cashier" aria-label="Menu">
+    <strong class="brand">FestPro</strong>
+    <a th:href="@{/cashier}" th:classappend="${active == 'bills'} ? 'current'">Conti</a>
+    <a th:href="@{/cashier/counter}" th:classappend="${active == 'counter'} ? 'current'">Banco</a>
+    <a th:href="@{/cashier/archive}" th:classappend="${active == 'archive'} ? 'current'">Archivio</a>
+    <a th:href="@{/cashier/summary}" th:classappend="${active == 'summary'} ? 'current'">Riepilogo</a>
+    <a th:href="@{/cashier/availability}" th:classappend="${active == 'availability'} ? 'current'">Esauriti</a>
+    <a th:href="@{/waiter}">Tavoli</a>
+    <a th:if="${viewerRole == 'ADMIN'}" th:href="@{/}">Admin</a>
+    <form th:action="@{/logout}" method="post"><button type="submit" class="bar-button">Esci</button></form>
+</nav>
+
+<nav th:fragment="admin(active)" class="topbar" data-nav="admin" aria-label="Menu">
+    <strong class="brand">FestPro</strong>
+    <a th:href="@{/admin/festival}" th:classappend="${active == 'festival'} ? 'current'">Festival</a>
+    <a th:href="@{/admin/tables}" th:classappend="${active == 'tables'} ? 'current'">Tavoli</a>
+    <a th:href="@{/admin/menu}" th:classappend="${active == 'menu'} ? 'current'">Menù</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'current'">Utenti</a>
+    <a th:href="@{/admin/report}" th:classappend="${active == 'report'} ? 'current'">Report</a>
+    <a th:href="@{/cashier}">Cassa</a>
+    <a th:href="@{/waiter}">Telefono</a>
+    <form th:action="@{/logout}" method="post"><button type="submit" class="bar-button">Esci</button></form>
+</nav>
+
+</body>
+</html>

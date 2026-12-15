@@ -9,8 +9,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: cashier('bills')}"></div>
 <main class="wide" th:attr="data-bill-id=${billId},data-admin=${isAdmin}" data-admin="false">
-    <p><a th:href="@{/cashier}">Tutti i conti</a></p>
     <h1 id="title">Conto</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: il conto potrebbe non essere aggiornato.</p>

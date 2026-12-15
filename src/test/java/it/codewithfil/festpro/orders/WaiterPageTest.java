@@ -48,12 +48,8 @@ class WaiterPageTest extends AdminApiTest {
     }
 
     @Test
-    void home_showsTablesLinkToWaiterRolesOnly() throws Exception {
-        for (var session : new org.springframework.mock.web.MockHttpSession[] {waiter, cashier, admin}) {
-            mvc.perform(get("/").session(session))
-                    .andExpect(content().string(Matchers.containsString("href=\"/waiter\"")));
-        }
-        mvc.perform(get("/").session(station))
-                .andExpect(content().string(Matchers.not(Matchers.containsString("href=\"/waiter\""))));
+    void home_adminMenuLinksToThePhoneView() throws Exception {
+        mvc.perform(get("/").session(admin))
+                .andExpect(content().string(Matchers.containsString("href=\"/waiter\"")));
     }
 }

@@ -55,8 +55,7 @@ class AdminPageTest {
         var session = login("anna", "password-cassa");
 
         mvc.perform(get("/admin/users").session(session)).andExpect(status().isForbidden());
-        mvc.perform(get("/").session(session))
-                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/admin/users"))));
+        mvc.perform(get("/").session(session)).andExpect(redirectedUrl("/cashier"));
     }
 
     @Test

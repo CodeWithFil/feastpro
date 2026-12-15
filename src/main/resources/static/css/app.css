@@ -1,27 +1,34 @@
 :root {
     color-scheme: light dark;
-    --bg: #fff;
-    --fg: #1a1a1a;
-    --muted: #666;
-    --line: #444;
-    --soft-line: #bbb;
-    --accent: #14532d;
+    --bg: #eef1ee;
+    --surface: #fff;
+    --fg: #14201b;
+    --muted: #55625b;
+    --line: #5b6a62;
+    --soft-line: #cdd6d1;
+    --accent: #1f5e3b;
     --on-accent: #fff;
-    --danger: #991b1b;
+    --danger: #b3261e;
     --focus: #b45309;
+    --signal: #e0a100;
+    --on-signal: #1a1400;
+    --bar-height: 3.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #161817;
-        --fg: #e8e8e6;
-        --muted: #aeb2b0;
-        --line: #8a8f8c;
-        --soft-line: #3a3e3c;
-        --accent: #3f9f6b;
-        --on-accent: #0d1210;
+        --bg: #0f1311;
+        --surface: #181d1a;
+        --fg: #e8ece9;
+        --muted: #aab3ae;
+        --line: #8a948e;
+        --soft-line: #313833;
+        --accent: #4fb27d;
+        --on-accent: #07110b;
         --danger: #ff8a80;
         --focus: #ffb454;
+        --signal: #f0b429;
+        --on-signal: #1a1400;
     }
 }
 
@@ -35,7 +42,8 @@
 
 body {
     margin: 0;
-    font: 1.125rem/1.5 system-ui, sans-serif;
+    font: 1.125rem/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
     color: var(--fg);
     background: var(--bg);
 }
@@ -65,8 +73,8 @@ button {
     padding: 0.5rem 0.75rem;
     font: inherit;
     border: 2px solid var(--line);
-    border-radius: 0.5rem;
-    background: var(--bg);
+    border-radius: 0.6rem;
+    background: var(--surface);
 }
 
 button {
@@ -80,7 +88,7 @@ button {
 
 button.secondary {
     color: var(--accent);
-    background: var(--bg);
+    background: var(--surface);
 }
 
 :focus-visible {
@@ -123,8 +131,9 @@ td button {
 .card {
     margin: 1rem 0;
     padding: 0.75rem 1rem;
-    border: 2px solid var(--line);
-    border-radius: 0.5rem;
+    border: 2px solid var(--soft-line);
+    border-radius: 0.75rem;
+    background: var(--surface);
 }
 
 .card h3 {
@@ -167,40 +176,63 @@ td button {
     color: var(--muted);
 }
 
+/* Table tiles read like numbered tickets: a big numeral, the state underneath. */
 button.table {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     margin: 0;
-    min-height: 5rem;
+    min-height: 6rem;
     padding: 0.25rem;
-    font-size: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.2;
     color: var(--fg);
-    background: var(--bg);
-    border-color: var(--line);
+    background: var(--surface);
+    border: 2px dashed var(--soft-line);
+    border-radius: 0.9rem;
 }
 
 button.table .table-number {
-    font-size: 1.1rem;
-    white-space: nowrap;
-    font-weight: 700;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 800;
+}
+
+button.table .table-state {
+    margin-top: 0.25rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+button.table-free {
+    border-color: var(--line);
 }
 
 button.table-open {
     color: var(--on-accent);
     background: var(--accent);
-    border-color: var(--accent);
+    border: 2px solid var(--accent);
+}
+
+button.table-open .table-state {
+    color: var(--on-accent);
 }
 
 button.table-bill_requested {
-    border: 4px double var(--focus);
+    color: var(--on-signal);
+    background: var(--signal);
+    border: 2px solid var(--signal);
+}
+
+button.table-bill_requested .table-state {
+    color: var(--on-signal);
 }
 
 
 .tables-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
     gap: 0.5rem;
 }
 
@@ -467,7 +499,8 @@ a.cashier-bill {
     color: var(--fg);
     text-decoration: none;
     border: 3px solid var(--line);
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
+    background: var(--surface);
 }
 
 .cashier-grid a.cashier-bill {
@@ -475,7 +508,8 @@ a.cashier-bill {
 }
 
 a.cashier-bill.cashier-bill_requested {
-    border: 4px double var(--focus);
+    border-color: var(--signal);
+    box-shadow: inset 0 0 0 3px var(--signal);
 }
 
 a.cashier-bill .where {
@@ -541,4 +575,192 @@ table.report td {
 table.report .num {
     text-align: right;
     white-space: nowrap;
+}
+
+/* Navigation */
+body {
+    padding-bottom: var(--bar-height);
+}
+
+body.station {
+    padding-bottom: 0.75rem;
+}
+
+.tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 5;
+    display: flex;
+    min-height: var(--bar-height);
+    background: var(--surface);
+    border-top: 2px solid var(--line);
+}
+
+.tabbar a,
+.tabbar .bar-button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--bar-height);
+    margin: 0;
+    padding: 0 0.5rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--muted);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    border-radius: 0;
+}
+
+.tabbar form {
+    flex: 1;
+    display: flex;
+}
+
+.tabbar form .bar-button {
+    width: 100%;
+}
+
+.tabbar a.current {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+    padding: 0 0.75rem;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.topbar .brand {
+    margin-right: 0.75rem;
+    font-size: 1.2rem;
+}
+
+.topbar a,
+.topbar .bar-button {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    width: auto;
+    font-weight: 600;
+    color: var(--on-accent);
+    text-decoration: none;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 4px solid transparent;
+}
+
+.topbar a.current {
+    border-bottom-color: var(--on-accent);
+}
+
+.topbar form {
+    margin-left: auto;
+}
+
+.topbar :focus-visible,
+.tabbar :focus-visible {
+    outline-color: var(--signal);
+    outline-offset: -4px;
+}
+
+/* Phone bill page */
+.chips {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 -1rem;
+    padding: 0.5rem 1rem;
+    overflow-x: auto;
+    background: var(--bg);
+    scroll-snap-type: x proximity;
+}
+
+.chips a {
+    flex: none;
+    padding: 0.6rem 1rem;
+    font-weight: 700;
+    color: var(--fg);
+    text-decoration: none;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 2rem;
+    scroll-snap-align: start;
+}
+
+section.card[id^="category-"] {
+    scroll-margin-top: 4rem;
+}
+
+.more {
+    margin-top: 0.75rem;
+}
+
+.more summary {
+    min-height: 2.75rem;
+    padding: 0.6rem 0;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.sendbar {
+    bottom: var(--bar-height);
+    z-index: 3;
+}
+
+@media (min-width: 48rem) {
+    .tabbar {
+        position: sticky;
+        inset: 0 0 auto 0;
+        top: 0;
+        order: -1;
+        border-top: 0;
+        border-bottom: 2px solid var(--line);
+    }
+
+    body {
+        padding-bottom: 0;
+    }
+
+    .sendbar {
+        bottom: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.home-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+}
+
+.home-grid a,
+ul.plain a {
+    display: block;
+    padding: 0.5rem 0;
+    font-weight: 600;
+    color: var(--accent);
 }

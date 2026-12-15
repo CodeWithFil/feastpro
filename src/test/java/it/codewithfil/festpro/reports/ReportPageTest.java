@@ -82,7 +82,7 @@ class ReportPageTest extends ReportFixture {
         mvc.perform(get("/").session(admin)).andExpect(content().string(Matchers.containsString("href=\"/admin/report\"")));
         mvc.perform(get("/cashier").session(cashier))
                 .andExpect(content().string(Matchers.containsString("href=\"/cashier/summary\"")));
-        mvc.perform(get("/").session(cashier))
+        mvc.perform(get("/cashier").session(cashier))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("href=\"/admin/report\""))));
     }
 }

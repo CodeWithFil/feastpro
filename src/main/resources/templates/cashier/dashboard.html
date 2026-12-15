@@ -9,17 +9,11 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+<div th:replace="~{fragments/nav :: cashier('bills')}"></div>
 <main class="wide">
-    <p><a th:href="@{/}">Indietro</a></p>
     <h1>Cassa</h1>
     <p id="message" class="notice" role="alert" hidden></p>
     <p id="stale" class="notice error" role="status" hidden>Non riesco a contattare il server: l'elenco potrebbe non essere aggiornato.</p>
-    <p class="row-links">
-        <a th:href="@{/cashier/counter}">Vendita al banco</a>
-        <a th:href="@{/cashier/archive}">Archivio</a>
-        <a th:href="@{/cashier/summary}">Riepilogo serata</a>
-        <a th:href="@{/cashier/availability}">Prodotti esauriti</a>
-    </p>
     <div id="bills" class="cashier-grid"></div>
 </main>
 <script th:src="@{/js/api.js}"></script>
