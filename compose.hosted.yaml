@@ -43,7 +43,8 @@ services:
       # The proxy on this host reaches the app here; nothing else on the network does.
       - "127.0.0.1:${FESTPRO_HTTP_PORT:-8080}:8080"
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      # bash, not sh: the /dev/tcp trick does not exist in dash.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
       interval: 10s
       retries: 12
       start_period: 40s

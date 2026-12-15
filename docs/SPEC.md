@@ -191,6 +191,8 @@ in contemporanea, app native.
 - [ ] Prova di carico: 20 camerieri e 60 tavoli senza errori.
 
 ## Decisioni confermate
+- Due modi di installarlo: un PC in sagra che funziona senza internet (A) e una istanza per festival sul server
+  dell'azienda (C). Un'unica istanza per tutti i festival (più clienti insieme) resta fuori.
 - "Consegnato" lo segnano la postazione o il cameriere, ed è annullabile.
 - Un conto pagato prima della consegna lascia l'ordine in coda nel reparto.
 - Nel report la giornata finisce alle 04:00.

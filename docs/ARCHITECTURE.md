@@ -6,7 +6,10 @@ telefoni (Wi-Fi) ---------\
 PC/monitor cucina e bar ---+--REST + SSE--> server: Spring Boot --> MySQL
 browser di cassa ----------/                 (sul PC di cassa)
 ```
-Un solo server sul PC di cassa. Internet non serve durante il festival.
+Due modi di installarlo, con lo stesso codice (vedi `docs/DEPLOY.md`):
+- **A, PC in sagra**: un solo server sul PC di cassa. Internet non serve durante il festival.
+- **C, istanza ospitata**: una istanza per festival su un server dell'azienda, dietro un proxy inverso con HTTPS.
+  Qui internet serve a tutti i dispositivi.
 Un'unica applicazione (monolite). Thymeleaf fornisce solo la struttura delle pagine; tutti i
 dati passano dalle API REST sotto `/api`. Nessun client accede al database.
 Per le postazioni fisse è preferibile il cavo Ethernet.
@@ -204,6 +207,18 @@ Riepiloghi e report (milestone 7), package `reports`:
 per giornata con `BusinessDay`. `CsvWriter` produce UTF-8 con BOM, `;`, CRLF e protegge dalle formule.
 
 ## Esercizio
+Profili: `dev` (HTTP, sviluppo), `prod` (A: HTTPS diretto da PKCS12) e `hosted` (C: HTTP dietro proxy).
+Il profilo `hosted` ascolta in HTTP sulla porta `FESTPRO_PORT` (8080), si fida di `X-Forwarded-For` e
+`X-Forwarded-Proto` (`server.forward-headers-strategy: framework`, così il limite dei tentativi resta per
+dispositivo), tiene il cookie `Secure` e scrive i log solo sulla console. Il database arriva da
+`FESTPRO_DB_HOST` (predefinito `db`), `FESTPRO_DB_PORT` e `FESTPRO_DB_PASSWORD`. Il flusso `/api/stream` manda
+`X-Accel-Buffering: no`, perché il proxy non trattenga gli eventi.
+`compose.hosted.yaml` avvia app e MySQL sulla stessa rete privata, senza porte del database pubblicate, e
+pubblica l'app solo su `127.0.0.1:${FESTPRO_HTTP_PORT}`. Una cartella, un `.env` e un `COMPOSE_PROJECT_NAME`
+per festival. Backup e ripristino su Linux: `scripts/backup.sh` e `scripts/restore.sh`.
+La versione è 1.0.0; `scripts/package.ps1` costruisce `dist/festpro-<versione>.zip` con la sua impronta SHA-256.
+
+Installazione A:
 - Avvio con uno script unico (`scripts/start.ps1`): MySQL in Docker, applicazione come jar con il profilo
   `prod`. Il profilo serve HTTPS da un file PKCS12 (`FESTPRO_SSL_KEYSTORE`, `FESTPRO_SSL_KEYSTORE_PASSWORD`),
   porta `FESTPRO_PORT` (443), cookie Secure; senza certificato l'app non parte.

@@ -15,6 +15,8 @@ Thymeleaf + JavaScript senza framework, CSS proprio, openhtmltopdf (io.github.op
 - `docker compose up -d --wait db` : database
 - `./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"` : app (le virgolette servono in PowerShell)
 - `./mvnw verify` : test
+- `scripts/package.ps1` : pacchetto di installazione `dist/festpro-<versione>.zip`
+- `docker compose -f compose.hosted.yaml up -d --build` : istanza ospitata (profilo `hosted`, dietro proxy)
 
 ## Regole
 - Solo il server accede al database. Ogni client (telefono, cassa, cucina, bar) legge e scrive
